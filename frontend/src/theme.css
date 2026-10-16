@@ -1,0 +1,34 @@
+:root {
+  color-scheme: light;
+  --background: #F0E7D6;
+  --card: #FFFBF3;
+  --paper: #F7F1E5;
+  --pink: #C89FA4;
+  --green: #74866C;
+  --green-strong: #506249;
+  --border: #DDD3C2;
+  --text: #433F38;
+  --muted: #746B5F;
+  --error: #923C44;
+  --heading-font: 'Songti SC', 'STSong', 'SimSun', Georgia, serif;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Microsoft YaHei', sans-serif;
+  font-size: 16px;
+  color: var(--text);
+  background: var(--background);
+  font-synthesis: none;
+}
+* { box-sizing: border-box; }
+body { margin: 0; min-width: 320px; }
+html:has(dialog[open]) { overflow: hidden; }
+button, input, select, textarea { font: inherit; }
+button, a { -webkit-tap-highlight-color: transparent; }
+button { cursor: pointer; }
+button:disabled { cursor: not-allowed; }
+a { color: var(--green-strong); text-underline-offset: 4px; }
+h1, h2, h3, p { margin: 0; }
+h1, h2, h3 { font-family: var(--heading-font); }
+:focus-visible { outline: 3px solid var(--green-strong); outline-offset: 4px; }
+svg { width: 24px; height: 24px; flex-shrink: 0; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; }
+}
