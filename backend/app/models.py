@@ -46,6 +46,7 @@ class Trip(Base):
     start_date: Mapped[date] = mapped_column(Date)
     end_date: Mapped[date] = mapped_column(Date)
     memory: Mapped[str | None] = mapped_column(Text)
+    cover_media_id: Mapped[int | None] = mapped_column(ForeignKey('media.id', ondelete='SET NULL'))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
 
@@ -64,3 +65,37 @@ class Stay(Base):
     end_date: Mapped[date] = mapped_column(Date)
     status: Mapped[str] = mapped_column(String(10))
     include_in_footprint: Mapped[bool] = mapped_column()
+
+
+class Diary(Base):
+    __tablename__ = 'diaries'
+    __table_args__ = (CheckConstraint('end_date >= start_date', name='dates'),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    trip_id: Mapped[int] = mapped_column(ForeignKey('trips.id', ondelete='CASCADE'), index=True)
+    title: Mapped[str] = mapped_column(String(200), default='')
+    start_date: Mapped[date] = mapped_column(Date)
+    end_date: Mapped[date] = mapped_column(Date)
+    body: Mapped[dict] = mapped_column(JSONB)
+    starred: Mapped[bool] = mapped_column(default=False)
+    word_count: Mapped[int] = mapped_column(default=0)
+    has_content: Mapped[bool] = mapped_column(default=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
+
+
+class DiaryStay(Base):
+    __tablename__ = 'diary_stays'
+
+    diary_id: Mapped[int] = mapped_column(ForeignKey('diaries.id', ondelete='CASCADE'), primary_key=True)
+    stay_id: Mapped[int] = mapped_column(ForeignKey('stays.id', ondelete='CASCADE'), primary_key=True)
+
+
+class Media(Base):
+    __tablename__ = 'media'
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    storage_key: Mapped[str] = mapped_column(String(80), unique=True)
+    mime_type: Mapped[str] = mapped_column(String(30))
+    byte_size: Mapped[int] = mapped_column()
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())

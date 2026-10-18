@@ -29,8 +29,19 @@ def main():
                 connection.execute(text(f'SET LOCAL search_path TO {schema}'))
                 config = Config(str(BACKEND_DIR / 'alembic.ini'))
                 config.attributes['connection'] = connection
+                command.upgrade(config, '0002')
+                existing_trip_id = connection.execute(text("""
+                    INSERT INTO trips(name,start_date,end_date,memory)
+                    VALUES ('迁移保留测试','2026-01-01','2026-01-02','已有旅程') RETURNING id
+                """)).scalar_one()
                 command.upgrade(config, 'head')
-                assert set(inspect(connection).get_table_names()) == {'countries', 'cities', 'trips', 'stays', 'alembic_version'}
+                existing_trip = connection.execute(text('SELECT name,memory,cover_media_id FROM trips WHERE id=:id'), {'id': existing_trip_id}).one()
+                assert tuple(existing_trip) == ('迁移保留测试', '已有旅程', None)
+                assert set(inspect(connection).get_table_names()) == {'countries', 'cities', 'trips', 'stays', 'diaries', 'diary_stays', 'media', 'alembic_version'}
+                command.check(config)
+                command.downgrade(config, '0002')
+                assert connection.execute(text('SELECT memory FROM trips WHERE id=:id'), {'id': existing_trip_id}).scalar_one() == '已有旅程'
+                command.upgrade(config, 'head')
                 command.check(config)
                 command.downgrade(config, 'base')
                 assert set(inspect(connection).get_table_names()) == {'alembic_version'}

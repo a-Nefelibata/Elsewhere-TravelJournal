@@ -22,6 +22,7 @@ class DateRange(Input):
 class TripInput(DateRange):
     name: str = Field(min_length=1, max_length=200)
     memory: str | None = Field(default=None, max_length=500)
+    cover_media_id: int | None = Field(default=None, gt=0)
 
 
 class CityInput(Input):

@@ -4,7 +4,7 @@
 
 ## 当前进度
 
-第 2 阶段完成：城市目录搜索与手填、旅程与停留 CRUD、分页、路线地图、按天时间轴、手动保存与离开确认、局域网启动规则。第 1 阶段的数据库、迁移、主题和 health 继续复用。日记编辑、首页真实足迹统计、统计页与榜单尚未实现；封面暂用色块，图片上传在第 3 阶段接入。个人数据库不会加入虚构旅行记录。
+第 3 阶段及已确认修订完成：日记列表/阅读/编辑、Tiptap JSON 图文正文、多图上传与说明/排序、地点卡片、星标、停留关联、手动保存与离开保护。旅程增加可选封面，卡片操作为 PC 省略菜单/手机左滑，详情总览改为按到达顺序的日历甘特色带。首页真实足迹统计、统计页与榜单尚未实现。个人数据库不会加入虚构旅行记录。
 
 ## 本机环境
 
@@ -70,7 +70,7 @@ backend/.venv/Scripts/python.exe -m pip install -r backend/requirements-dev.txt 
 - API 文档：<http://127.0.0.1:8000/api/docs>
 - Health：<http://127.0.0.1:8000/api/health>
 
-前端通过相对 `/api` 与 `/media` 地址访问，由 Vite 代理到后端。`/media` 的实际读取与上传接口将在日记阶段实现。默认只监听本机。前端使用固定端口 5173，冲突会报错；修改端口时同步调整配置与说明。
+前端通过相对 `/api` 与 `/media` 地址访问，由 Vite 代理到后端。`POST /api/media` 接收 multipart 图片，`GET /media/:id` 读取资源。默认只监听本机。前端使用固定端口 5173，冲突会报错；修改端口时同步调整配置与说明。
 
 停止服务时在对应终端按 Ctrl+C。Docker 引擎 running 不代表数据库容器 running；数据库连接失败时先检查 `docker ps` 和 `docker start tasksagent-postgres-1`。
 
@@ -89,7 +89,7 @@ backend/.venv/Scripts/python.exe -m pip install -r backend/requirements-dev.txt 
 
 手机同 Wi-Fi 打开 `http://<电脑 WLAN IPv4>:5173/`，地址可由 `Get-NetIPAddress -InterfaceAlias WLAN -AddressFamily IPv4` 查看。2026-10-14 咖啡店地址为 `192.168.110.228`；回家 DHCP 地址可能改变，不写死到代码。物理上是家中路由器不代表 Windows 已将网络标为 Private；脚本按 Windows 的实际网络类型检查，不会自动改变咖啡店网络类型。
 
-规则 `TravelJournal-Vite-LocalSubnet` 仅允许 Node 程序、TCP 5173、指定 WLAN 网卡、LocalSubnet；默认只有 Private profile。8000 保持本机监听，不添加其入站规则。当前咖啡店的 Public profile 没有为本项目增加允许规则，直接 `-Lan` 会被脚本拒绝。
+规则 `TravelJournal-Vite-LocalSubnet` 仅允许 Node 程序、TCP 5173、指定 WLAN 网卡、LocalSubnet；脚本默认只有 Private profile。8000 保持本机监听，不添加其入站规则。2026-10-15 用户批准后为实机联调启用了 Private/Public 规则，手机验证通过；后续以当前 Windows 网络和规则实际状态为准。Public 网络直接 `-Lan` 会被脚本拒绝。
 
 若明确需要在 Public 网络进行手机联调，额外显式启用（这会允许同子网的其他设备访问没有登录的应用）：
 
@@ -99,7 +99,7 @@ backend/.venv/Scripts/python.exe -m pip install -r backend/requirements-dev.txt 
 ./scripts/start-frontend.ps1 -Lan -AllowPublicNetwork
 ```
 
-联调后停止前端，并在管理员终端重新执行 `enable-lan.ps1` 恢复 Private-only，或执行 `enable-lan.ps1 -Disable` 移除本项目规则。重新运行普通 `start-frontend.ps1` 回到仅本机模式。不会配置路由器公网转发。手机实机跨设备连通性需要在你的设备与目标 Wi-Fi 上检查，本轮没有代替手机实测。
+联调后可停止前端，并在管理员终端重新执行 `enable-lan.ps1` 恢复 Private-only，或执行 `enable-lan.ps1 -Disable` 移除本项目规则。重新运行普通 `start-frontend.ps1` 回到仅本机模式。不会配置路由器公网转发。第 3 阶段按用户要求只验收本机浏览器，不新增手机实机验证。
 
 ## 配置
 
@@ -108,7 +108,7 @@ backend/.venv/Scripts/python.exe -m pip install -r backend/requirements-dev.txt 
 | 配置 | 用途 |
 | --- | --- |
 | DATABASE_URL | `postgresql+psycopg` 连接串，不接受 SQLite |
-| UPLOAD_DIR | 默认 `backend/uploads`，相对路径以 backend 为基准；上传将在第 3 阶段开放 |
+| UPLOAD_DIR | 默认 `backend/uploads`，相对路径以 backend 为基准；用于持久保存上传的原始图片 |
 | APP_TIMEZONE | 默认 Asia/Shanghai；日期统计在后续阶段使用 |
 | ALLOWED_ORIGINS | JSON 数组，当前允许本机 5173 来源 |
 
@@ -118,7 +118,7 @@ backend/.venv/Scripts/python.exe -m pip install -r backend/requirements-dev.txt 
 
 ```powershell
 Set-Location backend
-./.venv/Scripts/python.exe -m pytest -q
+./.venv/Scripts/python.exe -m pytest -q --tb=short
 ./.venv/Scripts/python.exe -m pip check
 ./.venv/Scripts/python.exe -m alembic current
 ./.venv/Scripts/python.exe -m alembic check
@@ -144,6 +144,12 @@ API 列表返回 `items / total / offset / limit`；旅程列表分页，城市�
 
 ## 下一阶段
 
-第 3 阶段：日记 JSON 保存、阅读/编辑、图片、地点卡片、星标和更完整的保存/离开流程。须等用户明确授权第 3 阶段后再实施。
+开发分支约定（用户于 2026-10-18 确认）：第 3 步验收后提交并合并至本地 main；后续第 4、5、6 步直接在 main 开发，除非用户明确要求切换新分支。各阶段仍等待用户明确开工指令。
+
+第 4 阶段：首页真实地图与摘要、国家/城市详情、最近旅程。须等用户明确授权第 4 阶段后再实施。
+
+2026-10-18 第 3 步修订与本机浏览器验收见 [docs/STEP_3_REVISION_VERIFICATION.md](docs/STEP_3_REVISION_VERIFICATION.md)；可选封面需要迁移至 0003，既有旅程默认无封面。手机端只通过左滑露出编辑/删除，不显示省略菜单。本轮未做手机实机验证。
+
+第 3 阶段验收见 [docs/STEP_3_VERIFICATION.md](docs/STEP_3_VERIFICATION.md)。日记支持 JPEG/PNG/WebP，每张至多 10 MiB；上传后还需手动保存文章，失败可逐项重试。移除图片节点或删除日记不会立即删除磁盘文件，以免取消编辑后原图丢失；第一版没有自动孤儿文件清理。后续手动清理需先备份数据库与上传目录，再扫描所有日记正文的 mediaId 引用，核对未引用资源后显式删除。
 
 完整备份恢复说明在第 6 阶段交付；保留 PostgreSQL 原卷，后续备份需同时包含数据库与上传目录。第 2 阶段验收见 [docs/STEP_2_VERIFICATION.md](docs/STEP_2_VERIFICATION.md)，截图位于 `docs/assets/step-2-*.jpg`。

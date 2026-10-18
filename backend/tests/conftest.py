@@ -12,10 +12,10 @@ from app import models  # register test schema tables
 
 
 @pytest.fixture
-def client():
+def client(tmp_path):
     settings = Settings()
     url = make_url(settings.database_url.get_secret_value()).set(database='travel_journal_test')
-    application = create_app(Settings(database_url=url.render_as_string(hide_password=False)))
+    application = create_app(Settings(database_url=url.render_as_string(hide_password=False), upload_dir=tmp_path / 'uploads'))
     # Only a dedicated test database is used; every request joins one rollback transaction.
     with application.state.engine.connect() as connection:
         assert connection.engine.url.database == 'travel_journal_test'

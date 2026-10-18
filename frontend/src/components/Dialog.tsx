@@ -16,11 +16,12 @@ export function Dialog({ title, children, onClose, alert = false }: { title: str
   </dialog>
 }
 
-export function FormDialog<T>({ title, dirty, navigationDirty = false, children, onClose, onNavigateAway, onSave, onSaved, saveLabel = '保存' }: {
+export function FormDialog<T>({ title, dirty, navigationDirty = false, children, onClose, onNavigateAway, onSave, onSaved, saveLabel = '保存', saveDisabled = false }: {
   title: string; dirty: boolean; children: ReactNode; onClose: () => void;
   onNavigateAway: () => void;
   navigationDirty?: boolean;
   onSave: () => Promise<T>; onSaved: (result: T) => void; saveLabel?: string;
+  saveDisabled?: boolean;
 }) {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
@@ -39,7 +40,7 @@ export function FormDialog<T>({ title, dirty, navigationDirty = false, children,
     <Dialog title={title} onClose={requestClose}>
       <form onSubmit={async (event) => {
         event.preventDefault()
-        if (busy) return
+        if (busy || saveDisabled) return
         setBusy(true); setError('')
         try {
           const result = await onSave()
@@ -52,7 +53,7 @@ export function FormDialog<T>({ title, dirty, navigationDirty = false, children,
       }}>
         <fieldset disabled={busy} className={styles.fieldset}>{children}</fieldset>
         {error && <p className={styles.error} role="alert">{error}</p>}
-        <footer className={styles.formActions}><span>{busy ? '保存中…' : dirty ? '有未保存的修改' : '未修改'}</span><button type="button" onClick={requestClose} disabled={busy}>取消</button><button className={styles.primary} disabled={busy}>{busy ? '保存中…' : saveLabel}</button></footer>
+        <footer className={styles.formActions}><span>{busy ? '保存中…' : dirty ? '有未保存的修改' : '未修改'}</span><button type="button" onClick={requestClose} disabled={busy}>取消</button><button className={styles.primary} disabled={busy || saveDisabled}>{busy ? '保存中…' : saveLabel}</button></footer>
       </form>
     </Dialog>
     {(closing || blocked) && <Dialog title={busy ? '正在保存' : '放弃未保存的修改？'} alert onClose={continueEditing}>

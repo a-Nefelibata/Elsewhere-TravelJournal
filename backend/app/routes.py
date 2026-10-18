@@ -5,7 +5,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
 from sqlalchemy import String, and_, cast, func, or_, select
 from sqlalchemy.orm import Session
 
-from app.models import City, Country, Stay, Trip
+from app.models import City, Country, Media, Stay, Trip
 from app.schemas import CityInput, StayInput, TripInput
 
 router = APIRouter(prefix='/api')
@@ -40,8 +40,22 @@ def city_output(city: City, country: Country):
 
 
 def trip_output(trip: Trip, session: Session):
-    names = session.scalars(select(City.name).join(Stay).where(Stay.trip_id == trip.id).distinct().order_by(City.name)).all()
-    return {field: getattr(trip, field) for field in ('id', 'name', 'start_date', 'end_date', 'memory', 'created_at', 'updated_at')} | {'city_names': names}
+    arrivals = session.execute(select(City.id, City.name).join(Stay).where(Stay.trip_id == trip.id)
+                               .order_by(Stay.start_date, Stay.end_date, Stay.id))
+    names = []
+    previous_city_id = None
+    for city_id, name in arrivals:
+        if city_id != previous_city_id:
+            names.append(name)
+        previous_city_id = city_id
+    return {field: getattr(trip, field) for field in ('id', 'name', 'start_date', 'end_date', 'memory', 'cover_media_id', 'created_at', 'updated_at')} | {
+        'city_names': names, 'cover_url': f'/media/{trip.cover_media_id}' if trip.cover_media_id is not None else None,
+    }
+
+
+def validate_trip_cover(payload: TripInput, session: Session):
+    if payload.cover_media_id is not None and session.get(Media, payload.cover_media_id) is None:
+        raise HTTPException(422, '封面图片不存在，请重新上传后保存')
 
 
 def stay_output(stay: Stay, session: Session):
@@ -107,6 +121,7 @@ def trips(offset: int = Query(0, ge=0), limit: int = Query(12, ge=1, le=100), se
 
 @router.post('/trips', status_code=201, tags=['trips'])
 def create_trip(payload: TripInput, session: Session = Depends(get_session)):
+    validate_trip_cover(payload, session)
     trip = Trip(**payload.model_dump())
     session.add(trip)
     session.commit()
@@ -122,7 +137,9 @@ def get_trip(trip_id: int, session: Session = Depends(get_session)):
 @router.put('/trips/{trip_id}', tags=['trips'])
 def update_trip(trip_id: int, payload: TripInput, session: Session = Depends(get_session)):
     trip = required(session, Trip, trip_id)
-    for field, value in payload.model_dump().items():
+    validate_trip_cover(payload, session)
+    excluded = {'cover_media_id'} if 'cover_media_id' not in payload.model_fields_set else set()
+    for field, value in payload.model_dump(exclude=excluded).items():
         setattr(trip, field, value)
     session.commit()
     session.refresh(trip)

@@ -86,3 +86,54 @@ def test_pending_footprint_flags_and_cascade(client):
     assert client.delete(f"/api/trips/{journey['id']}").status_code == 204
     assert client.get('/api/cities?footprint_only=true&country_code=ZZ').json()['total'] == 0
     assert client.get('/api/cities?q=同名城市&country_code=ZZ').json()['total'] == 1
+
+
+def test_trip_cover_create_replace_remove_and_legacy_update(client):
+    from io import BytesIO
+    from PIL import Image
+
+    def upload(color):
+        stream = BytesIO()
+        Image.new('RGB', (3, 2), color).save(stream, format='PNG')
+        response = client.post('/api/media', files={'file': ('cover.png', stream.getvalue(), 'image/png')})
+        assert response.status_code == 201
+        return response.json()
+
+    a, b = upload('pink'), upload('green')
+    values = {'name': '封面旅程', 'start_date': '2026-01-01', 'end_date': '2026-01-05'}
+    created = client.post('/api/trips', json=values | {'cover_media_id': a['id']})
+    assert created.status_code == 201
+    record = created.json()
+    url = f"/api/trips/{record['id']}"
+    assert record['cover_media_id'] == a['id'] and record['cover_url'] == a['url']
+    assert client.get('/api/trips').json()['items'][0]['cover_url'] == a['url']
+    # Previous clients omit the field: that must retain an existing cover.
+    legacy_update = client.put(url, json=values | {'name': '只改标题'}).json()
+    assert legacy_update['cover_media_id'] == a['id']
+    replacement = client.put(url, json=values | {'cover_media_id': b['id']}).json()
+    assert replacement['cover_media_id'] == b['id'] and replacement['cover_url'] == b['url']
+    for invalid_id in (0, -1, 99999999):
+        assert client.post('/api/trips', json=values | {'cover_media_id': invalid_id}).status_code == 422
+        assert client.put(url, json=values | {'cover_media_id': invalid_id}).status_code == 422
+    assert client.get(url).json()['cover_media_id'] == b['id']
+    cleared = client.put(url, json=values | {'cover_media_id': None}).json()
+    assert cleared['cover_media_id'] is None and cleared['cover_url'] is None
+    assert client.get(a['url']).status_code == 200 and client.get(b['url']).status_code == 200
+    without_cover = trip(client)
+    assert without_cover['cover_media_id'] is None and without_cover['cover_url'] is None
+
+
+def test_trip_city_names_follow_arrival_order_and_preserve_returns(client):
+    journey = trip(client)
+    a, b, same_name = city(client, 'Zulu'), city(client, 'Alpha'), city(client, 'Zulu', region='其他地区')
+    url = f"/api/trips/{journey['id']}"
+    # Insert out of chronology; two adjacent visits to the same ID collapse,
+    # but returning after another city and distinct cities with equal names remain.
+    for place, start, end in [(a, '2026-01-05', '2026-01-05'), (b, '2026-01-03', '2026-01-04'),
+                              (a, '2026-01-01', '2026-01-01'), (a, '2026-01-02', '2026-01-02'),
+                              (same_name, '2026-01-06', '2026-01-06')]:
+        response = client.post(url + '/stays', json={'city_id': place['id'], 'start_date': start, 'end_date': end})
+        assert response.status_code == 201
+    expected = ['Zulu', 'Alpha', 'Zulu', 'Zulu']
+    assert client.get(url).json()['city_names'] == expected
+    assert client.get('/api/trips').json()['items'][0]['city_names'] == expected

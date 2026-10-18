@@ -12,6 +12,8 @@ from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from app.config import Settings
 from app.database import make_engine
 from app.routes import router
+from app.diaries import router as diaries_router
+from app.media import router as media_router
 
 logger = logging.getLogger(__name__)
 
@@ -32,6 +34,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     application.state.settings = settings
     application.state.engine = engine
     application.include_router(router)
+    application.include_router(diaries_router)
+    application.include_router(media_router)
 
     @application.exception_handler(HTTPException)
     async def http_error(request: Request, error: HTTPException):
