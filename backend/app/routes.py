@@ -39,15 +39,17 @@ def city_output(city: City, country: Country):
     }
 
 
-def trip_output(trip: Trip, session: Session):
-    arrivals = session.execute(select(City.id, City.name).join(Stay).where(Stay.trip_id == trip.id)
-                               .order_by(Stay.start_date, Stay.end_date, Stay.id))
-    names = []
-    previous_city_id = None
-    for city_id, name in arrivals:
-        if city_id != previous_city_id:
-            names.append(name)
-        previous_city_id = city_id
+def trip_output(trip: Trip, session: Session, city_names: list[str] | None = None):
+    names = city_names
+    if names is None:
+        arrivals = session.execute(select(City.id, City.name).join(Stay).where(Stay.trip_id == trip.id)
+                                   .order_by(Stay.start_date, Stay.end_date, Stay.id))
+        names = []
+        previous_city_id = None
+        for city_id, name in arrivals:
+            if city_id != previous_city_id:
+                names.append(name)
+            previous_city_id = city_id
     return {field: getattr(trip, field) for field in ('id', 'name', 'start_date', 'end_date', 'memory', 'cover_media_id', 'created_at', 'updated_at')} | {
         'city_names': names, 'cover_url': f'/media/{trip.cover_media_id}' if trip.cover_media_id is not None else None,
     }

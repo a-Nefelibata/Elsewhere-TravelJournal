@@ -1,0 +1,112 @@
+.summary { display: flex; align-items: center; flex-wrap: wrap; gap: 18px 0; margin: -6px 0 24px; }
+.summary > div { display: flex; align-items: baseline; gap: 12px; padding: 0 28px; border-right: 1px solid var(--border); }
+.summary > div:first-child { padding-left: 0; }
+.summary > div:last-child { border: 0; }
+.summary strong { color: var(--green-strong); font: 42px/1 var(--heading-font); font-variant-numeric: tabular-nums; }
+.summary span { font-size: 14px; color: var(--muted); }
+.mapLayout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; align-items: start; }
+.withDetail { grid-template-columns: minmax(0, 1fr) 310px; }
+.mapCard, .detailPanel, .placeList, .recentCard, .emptyRecent { border: 1px solid var(--border); border-radius: 12px; background: var(--card); }
+.mapCard { padding: 22px 22px 16px; overflow: hidden; }
+.worldMap { position: relative; }
+.mapHeading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+.mapHeading h2, .recent h2 { font-size: 28px; }
+.mapControls { display: flex; gap: 5px; }
+.mapControls button, .error button, .detailPanel button, .listTools button, .loadMore { color: var(--green-strong); background: var(--paper); border: 1px solid var(--border); border-radius: 6px; padding: 8px 11px; min-height: 36px; }
+.mapControls button { min-width: 36px; }
+.worldMap > svg { display: block; width: 100%; height: auto; min-height: 260px; background: var(--card); touch-action: none; }
+.worldMap :global(.rsm-marker) { cursor: pointer; }
+.country { cursor: pointer; }
+.country:hover { fill: #c9bdac; }
+.visitedCountry:hover { fill: #6c805f; }
+.worldMap :global(.rsm-marker):hover circle, .worldMap :global(.rsm-marker):focus circle { fill: #a85d73; stroke: var(--text); }
+.worldMap :global(.rsm-geography):focus-visible { stroke: var(--text); outline: 2px solid var(--green-strong); }
+.mapLoading { min-height: 300px; display: grid; place-content: center; color: var(--muted); }
+.mapLegend { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 20px; color: var(--muted); font-size: 12px; margin-top: 8px; }
+.mapLegend span { display: inline-flex; align-items: center; gap: 6px; }
+.mapLegend i { display: inline-block; width: 11px; height: 11px; border-radius: 50%; background: var(--green); }
+.mapLegend .cityDot { background: #c48795; }
+.mapLegend > small { margin-left: auto; }
+.attribution { display: block; color: var(--muted); font-size: 11px; line-height: 1.8; margin-top: 10px; }
+.mapTooltip { position: absolute; max-width: 240px; padding: 14px 16px; background: var(--card); border: 1px solid var(--border); border-radius: 8px; box-shadow: 0 5px 18px #433f3829; pointer-events: none; z-index: 3; }
+.mapTooltip strong { font: 22px var(--heading-font); }
+.mapTooltip p { font-size: 13px; line-height: 1.7; margin: 7px 0; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.mapTooltip small { font-size: 12px; color: var(--muted); }
+.mapEmpty { padding: 18px 0 4px; margin-top: 12px; border-top: 1px solid var(--border); display: flex; align-items: center; gap: 10px 16px; flex-wrap: wrap; }
+.mapEmpty p { font-family: var(--heading-font); font-size: 22px; width: 100%; }
+.mapEmpty span { color: var(--muted); font-size: 13px; width: 100%; }
+.mapEmpty a { font-size: 14px; }
+.detailPanel { padding: 18px; border-top: 3px solid var(--pink); max-height: 720px; overflow-y: auto; position: sticky; top: 20px; }
+.detailHeader { display: flex; justify-content: space-between; align-items: center; color: var(--muted); font-size: 12px; margin-bottom: 16px; }
+.detailHeader button { background: transparent; border: 0; font-size: 26px; padding: 0; min-width: 32px; }
+.detailPanel h2 { font-size: 31px; overflow-wrap: anywhere; line-height: 1.4; margin-bottom: 12px; }
+.detailPanel h3 { font-size: 20px; margin-bottom: 12px; }
+.detailPanel section { padding-top: 20px; margin-top: 18px; border-top: 1px solid var(--border); }
+.cityRegion { font-size: 13px; color: var(--muted); line-height: 1.8; }
+.cityRegion button { border: 0; background: none; padding: 0; min-height: auto; text-decoration: underline; text-underline-offset: 4px; }
+.detailCounts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 18px 0 12px; }
+.detailCounts span { display: grid; gap: 5px; font-size: 11px; color: var(--muted); }
+.detailCounts strong { color: var(--green-strong); font: 28px var(--heading-font); }
+.countNote { color: var(--muted); font-size: 11px; line-height: 1.7; }
+.detailCities { display: grid; gap: 8px; }
+.detailCities button { text-align: left; background: var(--paper); }
+.detailCities small { display: block; font-size: 11px; color: var(--muted); margin-top: 4px; }
+.visitList { margin: 0; padding: 0; list-style: none; }
+.visitList li { display: grid; gap: 6px; border-left: 2px solid var(--pink); padding-left: 12px; margin: 0 0 18px; font-size: 13px; }
+.visitList button { padding: 0; min-height: auto; border: 0; background: none; justify-self: start; text-decoration: underline; text-underline-offset: 4px; }
+.visitList time { font-size: 11px; color: var(--muted); }
+.visitList a { overflow-wrap: anywhere; }
+.relatedLinks { padding: 0; margin: 0; list-style: none; display: grid; gap: 12px; }
+.relatedLinks a { display: block; font-size: 14px; overflow-wrap: anywhere; }
+.relatedLinks small { display: block; font-size: 11px; color: var(--muted); margin-top: 5px; }
+.detailEmpty, .detailError p { font-size: 13px; color: var(--muted); line-height: 1.8; margin: 18px 0; }
+.placeList { margin-top: 16px; padding: 18px 22px; }
+.placeList summary { cursor: pointer; font-size: 14px; color: var(--green-strong); line-height: 1.8; }
+.listTools { display: flex; align-items: end; justify-content: space-between; flex-wrap: wrap; gap: 14px; margin: 18px 0; }
+.listTools > div { display: flex; gap: 6px; }
+.listTools button[aria-pressed=true], .placeButtons button[aria-pressed=true] { background: var(--green-strong); color: var(--card); }
+.listTools label { display: grid; gap: 5px; font-size: 12px; color: var(--muted); }
+.listTools input { padding: 9px 11px; background: var(--paper); border: 1px solid var(--border); border-radius: 6px; color: var(--text); width: 230px; }
+.placeButtons { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.placeButtons button { padding: 12px; border: 1px solid var(--border); background: var(--paper); border-radius: 8px; text-align: left; color: var(--text); }
+.placeButtons strong { display: block; font: 20px var(--heading-font); overflow-wrap: anywhere; }
+.placeButtons small { display: block; font-size: 11px; line-height: 1.7; color: var(--muted); margin-top: 7px; }
+.placeButtons button[aria-pressed=true] small { color: var(--card); }
+.listEmpty { color: var(--muted); font-size: 13px; margin: 20px 0 0; }
+.loadMore { margin-top: 14px; }
+.recent { margin-top: 28px; }
+.recent > header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+.recent > header a { font-size: 14px; }
+.recentGrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+.recentCard { padding: 14px 14px 20px; display: block; color: var(--text); text-decoration: none; overflow-wrap: anywhere; }
+.recentCard:hover { border-color: var(--green); }
+.recentCard img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 7px; margin-bottom: 14px; }
+.recentCard h3 { font-size: 23px; line-height: 1.5; margin: 4px 4px 10px; }
+.recentCard p { color: var(--muted); font-size: 13px; line-height: 1.7; margin: 6px 4px; }
+.recentCard .tripMemory { color: var(--text); margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--border); }
+.emptyRecent { text-align: center; padding: 32px 20px; }
+.emptyRecent h3 { font-size: 25px; }
+.emptyRecent p { margin: 12px 0 16px; color: var(--muted); font-size: 14px; }
+.error { color: var(--error); padding: 16px; border-left: 3px solid var(--pink); background: var(--paper); margin-bottom: 18px; font-size: 14px; line-height: 1.8; }
+.error button { margin-left: 12px; }
+.loading { color: var(--muted); font-size: 13px; margin-bottom: 12px; }
+@media (max-width: 1100px) { .withDetail { grid-template-columns: minmax(0, 1fr) 270px; gap: 12px; } .mapCard { padding: 18px 14px; } .placeButtons { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 820px) { .withDetail { grid-template-columns: minmax(0, 1fr); } .detailPanel { position: static; max-height: 600px; } .summary > div { padding: 0 16px; gap: 8px; } .summary strong { font-size: 36px; } .summary span { font-size: 12px; } .recentGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 640px) {
+  .summary { gap: 18px; margin-bottom: 20px; }
+  .summary > div { padding: 0; border: 0; display: grid; gap: 5px; }
+  .summary strong { font-size: 36px; }
+  .summary span { font-size: 11px; }
+  .mapHeading h2, .recent h2 { font-size: 24px; }
+  .mapControls button { padding: 6px 9px; }
+  .worldMap > svg { min-height: 220px; }
+  .mapLegend > small { width: 100%; margin-left: 0; }
+  .mapTooltip { display: none; }
+  .detailPanel { position: fixed; inset: auto 8px calc(85px + env(safe-area-inset-bottom)); max-height: 60dvh; z-index: 6; padding: 16px 20px; box-shadow: 0 -8px 40px #433f3829; }
+  .detailHeader { position: sticky; top: -16px; padding: 8px 0; margin-top: -8px; background: var(--card); z-index: 1; }
+  .detailPanel h2 { font-size: 28px; }
+  .placeList { padding: 16px; }
+  .listTools label, .listTools input { width: 100%; }
+  .recentGrid { grid-template-columns: 1fr; }
+  .recentCard h3 { font-size: 24px; }
+}

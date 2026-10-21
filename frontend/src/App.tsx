@@ -65,22 +65,7 @@ export function App() {
         {pathname === '/' && <NavLink className={styles.primaryButton} to="/trips?new=1"><span aria-hidden="true">＋</span> 新建旅程</NavLink>}
       </header>}
 
-      {isTripPage ? <Outlet /> : pathname === '/' ? <>
-        <section className={styles.mapCard} aria-labelledby="map-title">
-          <h2 id="map-title">世界足迹</h2>
-          <div className={styles.mapPlaceholder}>
-            <Icon name="compass" className={styles.placeholderIcon} />
-            <h3>下一段回忆，从这里开始</h3>
-            <p>地图与足迹摘要将在后续阶段接入。</p>
-            <span className={styles.caption}>记录真实的到访，收藏属于你的旅程</span>
-          </div>
-          <div className={styles.legend}><span><i />已到访</span><span><i className={styles.cityDot} />城市</span></div>
-        </section>
-        <section className={styles.recentSection} aria-labelledby="recent-title">
-          <div className={styles.sectionHeader}><h2 id="recent-title">最近旅程</h2><NavLink to="/trips">查看全部 <span aria-hidden="true">→</span></NavLink></div>
-          <div className={styles.emptyCard}><h3>为每一段旅程，留一页位置</h3><p><NavLink to="/trips">前往我的旅程</NavLink>，查看或创建旅行记录。</p></div>
-        </section>
-      </> : <section className={styles.emptyCard}>
+      {isTripPage || pathname === '/' ? <Outlet /> : <section className={styles.emptyCard}>
         <Icon name={page?.icon ?? 'compass'} className={styles.placeholderIcon} />
         <h2>{page ? `${page.label}准备中` : '这里还没有页面'}</h2>
         <p>{pathname === '/trips' ? '下一阶段将开放旅程、城市与停留记录。' : page ? '先把旅行记录下来，再慢慢整理与回看。' : '请使用主导航选择页面。'}</p>
