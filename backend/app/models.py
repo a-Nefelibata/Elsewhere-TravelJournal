@@ -1,6 +1,6 @@
 from datetime import date, datetime
 
-from sqlalchemy import CheckConstraint, Date, DateTime, Float, ForeignKey, String, Text, func
+from sqlalchemy import CheckConstraint, Date, DateTime, Float, ForeignKey, String, Text, UniqueConstraint, func
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -99,3 +99,26 @@ class Media(Base):
     mime_type: Mapped[str] = mapped_column(String(30))
     byte_size: Mapped[int] = mapped_column()
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class Ranking(Base):
+    __tablename__ = 'rankings'
+    __table_args__ = (CheckConstraint("length(btrim(name)) > 0", name='name'),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    name: Mapped[str] = mapped_column(String(200))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class RankingItem(Base):
+    __tablename__ = 'ranking_items'
+    __table_args__ = (
+        UniqueConstraint('ranking_id', 'position', name='uq_ranking_items_ranking_position'),
+        CheckConstraint('position > 0', name='position'),
+        CheckConstraint('length(reason) <= 2000', name='reason'),
+    )
+
+    ranking_id: Mapped[int] = mapped_column(ForeignKey('rankings.id', ondelete='CASCADE'), primary_key=True)
+    city_id: Mapped[int] = mapped_column(ForeignKey('cities.id'), primary_key=True)
+    reason: Mapped[str] = mapped_column(Text, default='')
+    position: Mapped[int] = mapped_column()

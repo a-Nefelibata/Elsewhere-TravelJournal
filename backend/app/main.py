@@ -15,6 +15,8 @@ from app.routes import router
 from app.diaries import router as diaries_router
 from app.media import router as media_router
 from app.footprints import router as footprints_router
+from app.statistics import router as statistics_router
+from app.rankings import router as rankings_router
 
 logger = logging.getLogger(__name__)
 
@@ -38,6 +40,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     application.include_router(diaries_router)
     application.include_router(media_router)
     application.include_router(footprints_router)
+    application.include_router(statistics_router)
+    application.include_router(rankings_router)
 
     @application.exception_handler(HTTPException)
     async def http_error(request: Request, error: HTTPException):

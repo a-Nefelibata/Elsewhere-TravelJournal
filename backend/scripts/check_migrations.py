@@ -37,7 +37,7 @@ def main():
                 command.upgrade(config, 'head')
                 existing_trip = connection.execute(text('SELECT name,memory,cover_media_id FROM trips WHERE id=:id'), {'id': existing_trip_id}).one()
                 assert tuple(existing_trip) == ('迁移保留测试', '已有旅程', None)
-                assert set(inspect(connection).get_table_names()) == {'countries', 'cities', 'trips', 'stays', 'diaries', 'diary_stays', 'media', 'alembic_version'}
+                assert set(inspect(connection).get_table_names()) == {'countries', 'cities', 'trips', 'stays', 'diaries', 'diary_stays', 'media', 'rankings', 'ranking_items', 'alembic_version'}
                 command.check(config)
                 command.downgrade(config, '0002')
                 assert connection.execute(text('SELECT memory FROM trips WHERE id=:id'), {'id': existing_trip_id}).scalar_one() == '已有旅程'

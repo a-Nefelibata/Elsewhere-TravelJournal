@@ -26,7 +26,7 @@ type Connection = { status: 'loading' | 'connected' } | { status: 'error'; messa
 export function App() {
   const { pathname } = useLocation()
   const isTripPage = pathname === '/trips' || pathname.startsWith('/trips/')
-  const page = pages.find((item) => item.path === pathname)
+  const page = pages.find((item) => item.path === pathname || (item.path === '/rankings' && pathname.startsWith('/rankings/')))
   const [connection, setConnection] = useState<Connection>({ status: 'loading' })
   const [attempt, setAttempt] = useState(0)
 
@@ -60,12 +60,12 @@ export function App() {
     </aside>
 
     <main className={styles.main} id="main" tabIndex={-1}>
-      {!isTripPage && <header className={styles.header}>
+      {!isTripPage && !pathname.startsWith('/rankings') && <header className={styles.header}>
         <div><h1>{page?.title ?? '页面未找到'}</h1><p>{page?.subtitle ?? '从导航返回你的旅行日志。'}</p></div>
         {pathname === '/' && <NavLink className={styles.primaryButton} to="/trips?new=1"><span aria-hidden="true">＋</span> 新建旅程</NavLink>}
       </header>}
 
-      {isTripPage || pathname === '/' ? <Outlet /> : <section className={styles.emptyCard}>
+      {isTripPage || pathname === '/' || pathname === '/statistics' || pathname.startsWith('/rankings') ? <Outlet /> : <section className={styles.emptyCard}>
         <Icon name={page?.icon ?? 'compass'} className={styles.placeholderIcon} />
         <h2>{page ? `${page.label}准备中` : '这里还没有页面'}</h2>
         <p>{pathname === '/trips' ? '下一阶段将开放旅程、城市与停留记录。' : page ? '先把旅行记录下来，再慢慢整理与回看。' : '请使用主导航选择页面。'}</p>
