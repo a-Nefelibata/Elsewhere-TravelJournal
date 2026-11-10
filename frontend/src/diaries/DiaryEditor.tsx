@@ -1,7 +1,19 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useBeforeUnload, useBlocker, useLocation, useNavigate } from 'react-router-dom'
+import Accordion from '@mui/material/Accordion'
+import AccordionDetails from '@mui/material/AccordionDetails'
+import AccordionSummary from '@mui/material/AccordionSummary'
+import Alert from '@mui/material/Alert'
+import Button from '@mui/material/Button'
+import Checkbox from '@mui/material/Checkbox'
+import Chip from '@mui/material/Chip'
+import FormControlLabel from '@mui/material/FormControlLabel'
+import Paper from '@mui/material/Paper'
+import TextField from '@mui/material/TextField'
+import ArrowBackIcon from '@mui/icons-material/ArrowBack'
+import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
 import { api } from '../api'
-import { Dialog } from '../components/Dialog'
+import { MaterialDialog } from '../components/Dialog'
 import type { Stay, Trip } from '../trips/types'
 import { dateRange } from '../trips/rules'
 import type { Diary, DiaryInput } from './types'
@@ -66,42 +78,57 @@ export function DiaryEditor({ trip, stays, diaryId, today }: { trip: Trip; stays
     finally { saving.current = false; setBusy(false) }
   }
 
-  if (!form || !initial) return <section className={styles.loading}>{error ? <><p role="alert">{error}</p><button onClick={() => setReload((value) => value + 1)}>重试</button></> : <p role="status">正在读取日记…</p>}<Link to={`/trips/${trip.id}?tab=diaries`}>返回日记列表</Link></section>
+  if (!form || !initial) return <section className={styles.loading}>
+    {error ? <Alert severity="error" action={<Button color="error" onClick={() => setReload((value) => value + 1)}>重试</Button>}>{error}</Alert> : <p role="status">正在读取日记…</p>}
+    <Button component={Link} startIcon={<ArrowBackIcon />} to={`/trips/${trip.id}?tab=diaries`}>返回日记列表</Button>
+  </section>
   return <>
     <div className={styles.saveBar}>
-      <Link to={`/trips/${trip.id}?tab=diaries`}>← {trip.name} · 日记</Link>
-      <div><span role="status">{busy ? '保存中…' : error ? '保存失败' : dirty ? '未保存' : loadedId.current === 'new' ? '未修改' : '已保存'}</span>
-        {loadedId.current !== 'new' && <Link to={`/trips/${trip.id}/diaries/${loadedId.current}`}>阅读</Link>}
-        <button form="diary-metadata" className={forms.primary} disabled={busy || pending > 0}>{busy ? '保存中…' : '保存'}</button>
+      <Button component={Link} startIcon={<ArrowBackIcon />} to={`/trips/${trip.id}?tab=diaries`}>{trip.name} · 日记</Button>
+      <div><Chip size="small" variant="outlined" role="status" color={error ? 'error' : 'default'}
+        sx={dirty && !error ? { color: '#885b63', borderColor: 'secondary.main' } : undefined}
+        label={busy ? '保存中…' : error ? '保存失败' : dirty ? '未保存' : loadedId.current === 'new' ? '未修改' : '已保存'} />
+        {loadedId.current !== 'new' && <Button component={Link} variant="outlined" to={`/trips/${trip.id}/diaries/${loadedId.current}`}>阅读</Button>}
+        <Button type="submit" form="diary-metadata" variant="contained" disabled={busy || pending > 0}>{busy ? '保存中…' : '保存'}</Button>
       </div>
     </div>
-    {error && <p className={styles.error} role="alert">{error} 当前编辑内容仍保留，可重新保存。</p>}
-    {pending > 0 && <p className={styles.hint}>还有 {pending} 张图片未完成上传，请等待，或移除失败项后保存。</p>}
-    <article className={styles.writingPaper}>
+    {error && <Alert severity="error" sx={{ mb: 2 }}>{error} 当前编辑内容仍保留，可重新保存。</Alert>}
+    {pending > 0 && <Alert severity="info" role="status" sx={{ mb: 2 }}>还有 {pending} 张图片未完成上传，请等待，或移除失败项后保存。</Alert>}
+    <Paper component="article" variant="outlined" className={styles.writingPaper}>
       <p className={styles.eyebrow}>把这段旅程，写成自己的故事</p>
       <form id="diary-metadata" onSubmit={(event) => { event.preventDefault(); void save() }} className={styles.metadata}>
-        <label className={styles.titleLabel}>日记标题<input className={styles.titleInput} aria-label="日记标题" placeholder="未命名日记" maxLength={200} value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} /></label>
+        <TextField label="日记标题" variant="standard" className={styles.titleInput} placeholder="未命名日记" value={form.title}
+          slotProps={{ inputLabel: { shrink: true }, htmlInput: { maxLength: 200 } }} onChange={(e) => setForm({ ...form, title: e.target.value })} />
         <div className={styles.dates}>
-          <label>记录开始日期<input type="date" required value={form.start_date} onChange={(e) => setForm({ ...form, start_date: e.target.value })} /></label>
-          <span>—</span><label>记录结束日期<input type="date" required min={form.start_date} value={form.end_date} onChange={(e) => setForm({ ...form, end_date: e.target.value })} /></label>
-          <label className={styles.starCheck}><input type="checkbox" checked={form.starred} onChange={(e) => setForm({ ...form, starred: e.target.checked })} />★ 星标</label>
+          <TextField label="记录开始日期" size="small" type="date" required value={form.start_date} slotProps={{ inputLabel: { shrink: true } }}
+            onChange={(e) => setForm({ ...form, start_date: e.target.value })} />
+          <TextField label="记录结束日期" size="small" type="date" required value={form.end_date}
+            slotProps={{ inputLabel: { shrink: true }, htmlInput: { min: form.start_date } }}
+            onChange={(e) => setForm({ ...form, end_date: e.target.value })} />
+          <FormControlLabel label="星标" control={<Checkbox checked={form.starred} onChange={(e) => setForm({ ...form, starred: e.target.checked })} />} />
         </div>
-        <details className={styles.associations}><summary>关联停留 · 已选 {form.stay_ids.length} 项</summary>
-          <p>主动选择这篇日记涉及的停留；日期不会自动匹配。没有路线也可以写日记。</p>
-          {stays.map((stay) => <label key={stay.id}><input type="checkbox" checked={form.stay_ids.includes(stay.id)} onChange={(e) => setForm({ ...form, stay_ids: e.target.checked ? [...form.stay_ids, stay.id] : form.stay_ids.filter((id) => id !== stay.id) })} />{stay.city.name} · {dateRange(stay.start_date, stay.end_date)}</label>)}
-          {!stays.length && <p>这段旅程还没有停留记录，之后可补充关联。</p>}
-        </details>
+        <Accordion disableGutters elevation={0} square className={styles.associations}>
+          <AccordionSummary expandIcon={<ExpandMoreIcon />} id="diary-stays-summary" aria-controls="diary-stays">
+            关联停留 · 已选 {form.stay_ids.length} 项
+          </AccordionSummary>
+          <AccordionDetails className={styles.associationOptions}>
+            <p>主动选择这篇日记涉及的停留；日期不会自动匹配。没有路线也可以写日记。</p>
+            {stays.map((stay) => <FormControlLabel key={stay.id} label={`${stay.city.name} · ${dateRange(stay.start_date, stay.end_date)}`}
+              control={<Checkbox checked={form.stay_ids.includes(stay.id)} onChange={(e) => setForm({ ...form, stay_ids: e.target.checked ? [...form.stay_ids, stay.id] : form.stay_ids.filter((id) => id !== stay.id) })} />} />)}
+            {!stays.length && <p>这段旅程还没有停留记录，之后可补充关联。</p>}
+          </AccordionDetails>
+        </Accordion>
       </form>
       <RichEditor key={editorVersion} initial={initial.body} onChange={(body) => setForm((current) => current && { ...current, body })} onPending={setPending} />
       <p className={styles.footerNote}>仅在点击保存时写入。图片上传后也需要保存日记。</p>
-    </article>
-    {blocker.state === 'blocked' && <Dialog title={busy ? '正在保存' : '放弃未保存的修改？'} alert onClose={() => blocker.reset()}>
+    </Paper>
+    {blocker.state === 'blocked' && <MaterialDialog title={busy ? '正在保存' : '放弃未保存的修改？'} alert onClose={() => blocker.reset()}>
       <p>{busy ? '请等待保存结果后再离开。' : '当前有未保存的修改，离开将丢失这些修改。'}</p>
-      <footer className={forms.formActions}>{!busy && <button className={forms.danger} onClick={() => {
+      <footer className={forms.materialActions}>{!busy && <Button variant="contained" color="error" onClick={() => {
         if (lastSaved.current) { const saved = structuredClone(lastSaved.current); setForm(saved); setInitial(saved) }
         setPending(0); setError(''); setEditorVersion((value) => value + 1)
         blocker.proceed()
-      }}>放弃修改并离开</button>}<button className={forms.primary} onClick={() => blocker.reset()}>继续编辑</button></footer>
-    </Dialog>}
+      }}>放弃修改并离开</Button>}<Button variant="contained" onClick={() => blocker.reset()}>继续编辑</Button></footer>
+    </MaterialDialog>}
   </>
 }

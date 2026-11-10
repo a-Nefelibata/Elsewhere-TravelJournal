@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
+import Alert from '@mui/material/Alert'
+import Button from '@mui/material/Button'
 import { allPages, api } from '../api'
 import type { Stay, Trip } from '../trips/types'
 import { DiaryEditor } from './DiaryEditor'
@@ -18,8 +20,11 @@ export function DiaryPage() {
       .catch((failure) => { if (!controller.signal.aborted) setError(failure.message) })
     return () => controller.abort()
   }, [tripId, revision])
-  if (error) return <div role="alert"><p>{error}</p><button onClick={() => setRevision((value) => value + 1)}>重试</button><Link to="/trips">返回我的旅程</Link></div>
+  if (error) return <Alert severity="error">
+    {error}
+    <div><Button color="error" onClick={() => setRevision((value) => value + 1)}>重试</Button><Button component={Link} to="/trips">返回我的旅程</Button></div>
+  </Alert>
   if (!data) return <p role="status">正在读取旅程…</p>
-  if (tail && tail !== 'edit') return <p>页面不存在。<Link to={`/trips/${tripId}?tab=diaries`}>返回日记列表</Link></p>
+  if (tail && tail !== 'edit') return <Alert severity="info">页面不存在。<Button component={Link} to={`/trips/${tripId}?tab=diaries`}>返回日记列表</Button></Alert>
   return diaryId === 'new' || tail === 'edit' ? <DiaryEditor key={tripId} {...data} diaryId={diaryId} /> : <DiaryRead key={`${tripId}-${diaryId}`} {...data} diaryId={diaryId} />
 }

@@ -1,4 +1,11 @@
 import { useEffect, useState } from 'react'
+import Alert from '@mui/material/Alert'
+import Button from '@mui/material/Button'
+import Checkbox from '@mui/material/Checkbox'
+import FormControlLabel from '@mui/material/FormControlLabel'
+import ListItemButton from '@mui/material/ListItemButton'
+import Paper from '@mui/material/Paper'
+import TextField from '@mui/material/TextField'
 import { api } from '../api'
 import { FormDialog } from '../components/Dialog'
 import { countryName, initialStatus, snapshot } from './rules'
@@ -40,26 +47,46 @@ export function StayForm({ trip, stay, today, onClose, onSaved }: { trip: Trip; 
   const selectCity = (city: City) => { setSelected(city); setForm((current) => ({ ...current, city_id: city.id })); setAddingCity(false) }
   const dirty = snapshot(form) !== initial
   if (addingCity) return <CityForm countries={countries} name={query} country={country} priorDirty={dirty} onClose={() => setAddingCity(false)} onNavigateAway={onClose} onSaved={selectCity} />
-  return <FormDialog title={stay ? '编辑停留' : '添加停留'} dirty={dirty} onClose={onClose} onNavigateAway={onClose} onSaved={onSaved}
+  return <FormDialog material title={stay ? '编辑停留' : '添加停留'} dirty={dirty} onClose={onClose} onNavigateAway={onClose} onSaved={onSaved}
     onSave={() => {
       if (!selected) return Promise.reject(new Error('请先选择一个城市。'))
       return api<Stay>(stay ? `/stays/${stay.id}` : `/trips/${trip.id}/stays`, { method: stay ? 'PUT' : 'POST', body: JSON.stringify(form) })
     }}>
-    <label>搜索城市<input autoFocus value={query} onChange={(event) => { setQuery(event.target.value); setOffset(0) }} placeholder="输入中文、英文或别名" /></label>
-    <label>筛选国家／地区<select value={country} onChange={(event) => { setCountry(event.target.value); setOffset(0) }}><option value="">全部国家／地区</option>{countries.map((item) => <option key={item.code} value={item.code}>{countryName(item.code, item.name)}</option>)}</select></label>
-    {countryError && <p className={styles.error} role="alert">{countryError}<button type="button" onClick={() => { setCountryError(''); setRetry((value) => value + 1) }}>重试</button></p>}
-    <div className={styles.searchResults} aria-label="城市搜索结果" aria-busy={loading}>
-      {loading ? <p>搜索中…</p> : searchError ? <p className={styles.error} role="alert">{searchError}<button type="button" onClick={() => setRetry((value) => value + 1)}>重试</button></p> : result.items.length ? result.items.map((city) => <button key={city.id} type="button" className={selected?.id === city.id ? styles.selectedCity : ''} onClick={() => selectCity(city)}><strong>{city.name}</strong><span>{countryName(city.country_code, city.country_name)} · {city.region || '未注明地区'}</span></button>) : <p>没有找到城市，可以手动补充。</p>}
-    </div>
-    {!loading && !searchError && result.total > result.limit && <div className={styles.pagination}><button type="button" disabled={offset === 0} onClick={() => setOffset(Math.max(0, offset - 20))}>上一页</button><span>{offset + 1}–{Math.min(offset + 20, result.total)} / {result.total}</span><button type="button" disabled={offset + 20 >= result.total} onClick={() => setOffset(offset + 20)}>下一页</button></div>}
-    <button type="button" disabled={!countries.length} onClick={() => setAddingCity(true)}>没有找到？补充城市</button>
-    {selected && <div className={styles.notice}><strong>已选择：{selected.name}</strong><p>{countryName(selected.country_code, selected.country_name)} · {selected.region || '未注明地区'}</p><p>纬度 {selected.latitude} · 经度 {selected.longitude}</p></div>}
+    <TextField label="搜索城市" value={query} onChange={(event) => { setQuery(event.target.value); setOffset(0) }}
+      placeholder="输入中文、英文或别名" slotProps={{ htmlInput: { 'data-dialog-autofocus': '' } }} />
+    <TextField label="筛选国家／地区" select value={country} onChange={(event) => { setCountry(event.target.value); setOffset(0) }}
+      slotProps={{ select: { native: true }, inputLabel: { shrink: true } }}>
+      <option value="">全部国家／地区</option>
+      {countries.map((item) => <option key={item.code} value={item.code}>{countryName(item.code, item.name)}</option>)}
+    </TextField>
+    {countryError && <Alert severity="error" action={<Button color="error" onClick={() => { setCountryError(''); setRetry((value) => value + 1) }}>重试</Button>}>{countryError}</Alert>}
+    <Paper component="section" variant="outlined" className={styles.searchResults} aria-label="城市搜索结果" aria-busy={loading}>
+      {loading ? <p role="status">搜索中…</p> : searchError
+        ? <Alert severity="error" action={<Button color="error" onClick={() => setRetry((value) => value + 1)}>重试</Button>}>{searchError}</Alert>
+        : result.items.length ? result.items.map((city) => <ListItemButton component="button" type="button" key={city.id}
+          selected={selected?.id === city.id} aria-pressed={selected?.id === city.id} onClick={() => selectCity(city)}>
+          <strong>{city.name}</strong><span>{countryName(city.country_code, city.country_name)} · {city.region || '未注明地区'}</span>
+        </ListItemButton>) : <p>没有找到城市，可以手动补充。</p>}
+    </Paper>
+    {!loading && !searchError && result.total > result.limit && <div className={styles.pagination}>
+      <Button variant="outlined" disabled={offset === 0} onClick={() => setOffset(Math.max(0, offset - 20))}>上一页</Button>
+      <span>{offset + 1}–{Math.min(offset + 20, result.total)} / {result.total}</span>
+      <Button variant="outlined" disabled={offset + 20 >= result.total} onClick={() => setOffset(offset + 20)}>下一页</Button>
+    </div>}
+    <Button variant="outlined" disabled={!countries.length} onClick={() => setAddingCity(true)}>没有找到？补充城市</Button>
+    {selected && <Paper variant="outlined" className={styles.notice}><strong>已选择：{selected.name}</strong><p>{countryName(selected.country_code, selected.country_name)} · {selected.region || '未注明地区'}</p><p>纬度 {selected.latitude} · 经度 {selected.longitude}</p></Paper>}
     <div className={styles.twoColumns}>
-      <label>到达日期<input type="date" required value={form.start_date} onChange={(event) => setForm((current) => ({ ...current, start_date: event.target.value, status: statusTouched ? current.status : initialStatus(event.target.value, today) }))} /></label>
-      <label>离开日期<input type="date" required min={form.start_date} value={form.end_date} onChange={(event) => setForm((current) => ({ ...current, end_date: event.target.value }))} /></label>
+      <TextField label="到达日期" type="date" required fullWidth value={form.start_date} slotProps={{ inputLabel: { shrink: true } }}
+        onChange={(event) => setForm((current) => ({ ...current, start_date: event.target.value, status: statusTouched ? current.status : initialStatus(event.target.value, today) }))} />
+      <TextField label="离开日期" type="date" required fullWidth value={form.end_date} slotProps={{ inputLabel: { shrink: true }, htmlInput: { min: form.start_date } }}
+        onChange={(event) => setForm((current) => ({ ...current, end_date: event.target.value }))} />
     </div>
-    <label>到访状态<select value={form.status} onChange={(event) => { setStatusTouched(true); setForm((current) => ({ ...current, status: event.target.value as StayInput['status'] })) }}><option value="pending">待到访</option><option value="visited">已到访</option></select></label>
-    <label className={styles.check}><input type="checkbox" checked={form.include_in_footprint} onChange={(event) => setForm((current) => ({ ...current, include_in_footprint: event.target.checked }))} />计入旅行足迹</label>
+    <TextField label="到访状态" select value={form.status} slotProps={{ select: { native: true } }}
+      onChange={(event) => { setStatusTouched(true); setForm((current) => ({ ...current, status: event.target.value as StayInput['status'] })) }}>
+      <option value="pending">待到访</option><option value="visited">已到访</option>
+    </TextField>
+    <FormControlLabel label="计入旅行足迹" control={<Checkbox checked={form.include_in_footprint}
+      onChange={(event) => setForm((current) => ({ ...current, include_in_footprint: event.target.checked }))} />} />
     <p className={styles.muted}>只有“已到访”且勾选“计入旅行足迹”才会统计；转机或纯经过可取消勾选。待到访不会随日期自动改变。</p>
   </FormDialog>
 }

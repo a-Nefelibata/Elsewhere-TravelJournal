@@ -1,5 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
 import { ComposableMap, Geographies, Geography, Marker, ZoomableGroup } from 'react-simple-maps'
+import Alert from '@mui/material/Alert'
+import Button from '@mui/material/Button'
+import IconButton from '@mui/material/IconButton'
+import Paper from '@mui/material/Paper'
+import AddIcon from '@mui/icons-material/Add'
+import RemoveIcon from '@mui/icons-material/Remove'
 import type { FeatureCollection } from 'geojson'
 import { countryName } from '../trips/rules'
 import type { FootprintCity, FootprintCountry, Selection } from './types'
@@ -31,11 +37,11 @@ export function WorldMap({ countries, cities, selection, onSelect }: { countries
   const keyboard = (event: React.KeyboardEvent, target: Selection) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); onSelect(target) } }
   return <div ref={root} className={styles.worldMap}>
     <div className={styles.mapHeading}><h2>世界足迹</h2><div className={styles.mapControls}>
-      <button aria-label="放大足迹地图" onClick={() => setPosition((value) => ({ ...value, zoom: Math.min(10, value.zoom * 1.5) }))}>＋</button>
-      <button aria-label="缩小足迹地图" onClick={() => setPosition((value) => ({ ...value, zoom: Math.max(1, value.zoom / 1.5) }))}>−</button>
-      <button onClick={() => { setPosition({ coordinates: [0, 15], zoom: 1 }); setHover(null) }}>全图</button>
+      <IconButton color="primary" size="small" aria-label="放大足迹地图" onClick={() => setPosition((value) => ({ ...value, zoom: Math.min(10, value.zoom * 1.5) }))}><AddIcon fontSize="small" /></IconButton>
+      <IconButton color="primary" size="small" aria-label="缩小足迹地图" onClick={() => setPosition((value) => ({ ...value, zoom: Math.max(1, value.zoom / 1.5) }))}><RemoveIcon fontSize="small" /></IconButton>
+      <Button variant="outlined" size="small" onClick={() => { setPosition({ coordinates: [0, 15], zoom: 1 }); setHover(null) }}>全图</Button>
     </div></div>
-    {error ? <p className={styles.error} role="alert">{error}<button onClick={() => setRetry((value) => value + 1)}>重试地图</button></p> : !map ? <p className={styles.mapLoading} role="status">正在读取本地世界地图…</p> : <ComposableMap width={800} height={420} projection="geoEqualEarth" projectionConfig={{ scale: 145 }} aria-label="世界足迹地图">
+    {error ? <Alert severity="error">{error}<div><Button color="error" onClick={() => setRetry((value) => value + 1)}>重试地图</Button></div></Alert> : !map ? <p className={styles.mapLoading} role="status">正在读取本地世界地图…</p> : <ComposableMap width={800} height={420} projection="geoEqualEarth" projectionConfig={{ scale: 145 }} aria-label="世界足迹地图">
       <ZoomableGroup center={position.coordinates} zoom={position.zoom} minZoom={1} maxZoom={10} onMoveStart={() => setHover(null)} onMoveEnd={({ coordinates, zoom }) => setPosition({ coordinates: coordinates as [number, number], zoom: zoom ?? position.zoom })}>
         <Geographies geography={map}>{({ geographies }) => geographies.map((geo) => {
           const code = geo.properties?.country_code as string | null
@@ -56,7 +62,7 @@ export function WorldMap({ countries, cities, selection, onSelect }: { countries
         </Marker>)}
       </ZoomableGroup>
     </ComposableMap>}
-    {hover && <div className={styles.mapTooltip} style={{ left: hover.x, top: hover.y }} role="tooltip"><strong>{hover.name}</strong><p>{hover.cities}</p><small>{hover.trips} 段旅程 · 停留 {hover.days} 天</small></div>}
+    {hover && <Paper variant="outlined" className={styles.mapTooltip} style={{ left: hover.x, top: hover.y }} role="tooltip"><strong>{hover.name}</strong><p>{hover.cities}</p><small>{hover.trips} 段旅程 · 停留 {hover.days} 天</small></Paper>}
     <div className={styles.mapLegend}><span><i />已到访国家／地区</span><span><i className={styles.cityDot} />城市</span><small>拖动移动 · 滚轮或按钮缩放</small></div>
     <small className={styles.attribution}>地图：Natural Earth · 城市目录：GeoNames，CC BY 4.0。小地区与密集城市也可从文字列表查看。</small>
   </div>

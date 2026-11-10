@@ -2,37 +2,30 @@
 .pageHeader h1 { font-size: clamp(30px, 4vw, 48px); overflow-wrap: anywhere; line-height: 1.3; }
 .pageHeader p { color: var(--muted); margin-top: 10px; line-height: 1.6; }
 .pageHeader > div:first-child { min-width: 0; }
-.primary, .actions button, .pagination button, .mapControls button, .dialog button, .errorCard button, .tabs button { min-height: 40px; padding: 9px 14px; border: 1px solid var(--border); border-radius: 8px; background: var(--card); color: var(--text); }
+.primary, .actions button, .mapControls button, .dialog button { min-height: 40px; padding: 9px 14px; border: 1px solid var(--border); border-radius: 8px; background: var(--card); color: var(--text); }
 .primary, .dialog .primary { background: var(--green-strong); color: var(--card); border-color: var(--green-strong); white-space: nowrap; }
 button:disabled { opacity: .6; }
 .tripGrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
-.tripCard { position: relative; height: 100%; color: var(--text); background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 12px 12px 50px; overflow-wrap: anywhere; }
+.tripCard:global(.MuiCard-root) { position: relative; height: 100%; color: var(--text); background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 12px 12px 50px; overflow-wrap: anywhere; }
 .tripCard:hover { border-color: var(--green); }
 .cover { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 7px; margin-bottom: 18px; }
 .tripCard h2 { font-size: 23px; margin: 0 6px 12px; }
-.cardLink { display: block; padding-top: 10px; color: inherit; text-decoration: none; }
-.cardLink:has(.cover) { padding-top: 0; }
+.tripCard .cardLink { display: block; padding-top: 10px; color: inherit; text-decoration: none; border-radius: 7px; }
+.tripCard .cardLink:has(.cover) { padding-top: 0; }
 .cardShell { position: relative; min-width: 0; }
-.menuOpen { z-index: 4; }
-.desktopActions { position: absolute; right: 14px; bottom: 10px; }
-.desktopActions > button { min-width: 40px; min-height: 32px; border: 0; background: transparent; color: var(--muted); font-size: 24px; letter-spacing: 2px; line-height: 1; border-radius: 5px; }
-.desktopActions > button:hover { background: var(--paper); }
-.cardMenu { position: absolute; bottom: 40px; right: 0; width: 140px; padding: 6px; background: var(--card); border: 1px solid var(--border); border-radius: 8px; box-shadow: 0 10px 30px #433f3826; }
-.cardMenu button { display: block; border: 0; width: 100%; padding: 12px; background: none; text-align: left; color: var(--text); border-radius: 5px; }
-.cardMenu button:hover { background: var(--paper); }
-.cardMenu .dangerText { color: var(--error); }
+.desktopActions { position: absolute; right: 12px; bottom: 8px; }
 .swipeActions, .swipeHint { display: none; }
 .coverField { display: grid; gap: 12px; }
 .coverPreview { width: 100%; max-height: 220px; object-fit: cover; border-radius: 8px; }
 .coverField > button { justify-self: start; }
+.coverInput { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; white-space: nowrap; }
 .overviewActions { display: flex; justify-content: flex-end; margin-bottom: 18px; }
-.schedule { background: var(--card); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+.schedule:global(.MuiPaper-root) { border-radius: 12px; overflow: hidden; }
 .scheduleHeader { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding: 24px 24px 12px; }
 .scheduleHeader h2 { font-size: 26px; margin-bottom: 8px; }
 .scheduleHeader p, .scheduleHint { font-size: 13px; color: var(--muted); line-height: 1.8; }
 .scheduleHint { padding: 0 24px 20px; }
 .weekControls { display: flex; gap: 6px; }
-.weekControls button { min-height: 38px; padding: 8px 12px; border: 1px solid var(--border); border-radius: 6px; background: var(--paper); color: var(--text); }
 .scheduleScroll { overflow-x: auto; }
 .scheduleGrid { display: grid; grid-template-columns: 160px repeat(7, minmax(60px, 1fr)); min-width: 580px; }
 .scheduleCorner, .scheduleDate { padding: 12px 8px; background: var(--paper); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); font-size: 12px; text-align: center; }
@@ -48,28 +41,25 @@ button:disabled { opacity: .6; }
 .scheduleCity strong { font: 20px/1.4 var(--heading-font); overflow-wrap: anywhere; }
 .scheduleCity small { grid-column: 1 / -1; color: var(--muted); font-size: 11px; line-height: 1.7; }
 .scheduleTrack { grid-column: 2 / -1; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); align-items: center; position: relative; background-image: linear-gradient(to right, var(--border) 1px, transparent 1px); background-size: calc(100% / 7) 100%; }
-.stayBar { position: relative; min-width: 0; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: 4px; min-height: 42px; margin: 0 4px; padding: 8px 12px; border: 1px solid var(--green-strong); border-radius: 6px; background: #dce5d6; color: var(--green-strong); text-align: left; font-size: 14px; }
+.scheduleTrack .stayBar { position: relative; min-width: 0; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: 4px; min-height: 42px; margin: 0 4px; padding: 8px 12px; border: 1px solid var(--green-strong); border-radius: 6px; background: #dce5d6; color: var(--green-strong); text-align: left; font-size: 14px; }
 .stayBar:hover { box-shadow: 0 0 0 2px var(--green); }
 .barName { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.quietBar { background: #eee7dd; border-color: #c6b8a7; color: var(--muted); }
-.continuedBefore { border-left-style: dashed; border-top-left-radius: 0; border-bottom-left-radius: 0; }
-.continuedAfter { border-right-style: dashed; border-top-right-radius: 0; border-bottom-right-radius: 0; }
+.scheduleTrack .quietBar { background: #eee7dd; border-color: #c6b8a7; color: var(--muted); }
+.scheduleTrack .continuedBefore { border-left-style: dashed; border-top-left-radius: 0; border-bottom-left-radius: 0; }
+.scheduleTrack .continuedAfter { border-right-style: dashed; border-top-right-radius: 0; border-bottom-right-radius: 0; }
 .scheduleBlank { grid-column: 1 / -1; padding: 44px 24px; color: var(--muted); font-size: 14px; }
 .stayDetails { display: grid; gap: 12px; }
 .tripCard p { font-size: 14px; line-height: 1.6; margin: 6px; color: var(--muted); }
 .tripCard .memory { color: var(--text); padding-top: 10px; border-top: 1px solid var(--border); }
-.empty, .errorCard, .timeline, .map { padding: 24px; border: 1px solid var(--border); border-radius: 12px; background: var(--card); }
+.empty, .timeline, .map { padding: 24px; border: 1px solid var(--border); border-radius: 12px; background: var(--card); }
 .empty { text-align: center; padding: 48px 24px; }
 .empty h2 { font-size: 26px; }
 .empty p { margin: 16px 0 24px; color: var(--muted); line-height: 1.8; }
-.errorCard { color: var(--error); display: flex; flex-wrap: wrap; align-items: center; gap: 16px; }
 .pagination { display: flex; justify-content: center; align-items: center; gap: 16px; margin-top: 22px; font-size: 14px; flex-wrap: wrap; }
-.back { display: inline-block; margin-bottom: 20px; }
+.inlineActions { display: flex; flex-wrap: wrap; gap: 8px; }
 .tripMemory { color: var(--muted); padding: 16px 20px; border-left: 3px solid var(--pink); background: var(--paper); line-height: 1.8; overflow-wrap: anywhere; margin-bottom: 24px; }
 .actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .actions .dangerText { color: var(--error); }
-.tabs { display: flex; gap: 12px; padding-bottom: 16px; margin-bottom: 20px; border-bottom: 1px solid var(--border); }
-.tabs .currentTab { background: var(--green-strong); color: var(--card); border-color: var(--green-strong); }
 .sectionTitle { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-bottom: 18px; }
 .sectionTitle h2 { font-size: 26px; }
 .sectionTitle p { margin-top: 8px; }
@@ -96,38 +86,39 @@ button:disabled { opacity: .6; }
 .dialogHeader h2 { font-size: 27px; }
 .dialogHeader .close { font-size: 26px; background: none; padding: 0; border: 0; width: 40px; flex-shrink: 0; }
 .dialog p { line-height: 1.8; }
+.materialDialog .materialTitle { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 20px 24px; font: 700 27px/1.3 var(--heading-font); }
+.materialDialog .materialContent { padding: 4px 24px 0; overflow-wrap: anywhere; }
+.materialFields { padding: 4px 0 0; margin: 0; border: 0; min-width: 0; display: flex; flex-direction: column; gap: 20px; }
+.materialActions { position: sticky; bottom: 0; z-index: 1; display: flex; justify-content: flex-end; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 20px; padding: 14px 0; border-top: 1px solid var(--border); background: var(--card); }
+.materialActions > span { margin-right: auto; font-size: 13px; color: var(--muted); }
 .fieldset { padding: 0; margin: 0; border: 0; display: flex; flex-direction: column; gap: 18px; min-width: 0; }
 .fieldset label { display: flex; flex-direction: column; gap: 8px; font-size: 14px; }
 .fieldset input, .fieldset select, .fieldset textarea { padding: 10px 12px; border: 1px solid var(--border); border-radius: 7px; background: #fffefb; color: var(--text); width: 100%; min-width: 0; font-size: 16px; }
 .fieldset textarea { resize: vertical; }
 .twoColumns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
-.fieldset .check { display: flex; flex-direction: row; align-items: center; gap: 10px; }
-.fieldset .check input { width: 20px; height: 20px; accent-color: var(--green-strong); }
 .muted { color: var(--muted); font-size: 14px; line-height: 1.7; }
 .error { color: var(--error); margin-top: 16px; font-size: 14px; }
 .error button { margin-left: 8px; }
 .formActions { display: flex; align-items: center; justify-content: flex-end; gap: 10px; margin-top: 24px; flex-wrap: wrap; }
 .formActions span { font-size: 13px; color: var(--muted); margin-right: auto; }
 .dialog .danger { background: var(--error); color: var(--card); border-color: var(--error); }
-.notice { padding: 14px; border: 1px solid var(--border); background: var(--paper); border-radius: 8px; line-height: 1.7; }
+.notice:global(.MuiPaper-root) { padding: 14px; background: var(--paper); line-height: 1.7; }
 .notice p { font-size: 13px; margin-top: 6px; }
 .notice ul { padding-left: 20px; margin: 10px 0; }
 .notice li button { margin-left: 8px; font-size: 13px; }
-.searchResults { border: 1px solid var(--border); border-radius: 8px; overflow: auto; max-height: 180px; }
+.searchResults { overflow: auto; max-height: 180px; }
 .searchResults > p { padding: 16px; }
-.searchResults button { display: flex; justify-content: space-between; text-align: left; align-items: center; gap: 10px; padding: 10px 12px; border: 0; border-bottom: 1px solid var(--border); border-radius: 0; background: var(--card); width: 100%; }
-.searchResults button span { font-size: 12px; color: var(--muted); }
-.searchResults .selectedCity { background: #e2e9dd; }
+.searchResults :global(.MuiListItemButton-root) { justify-content: space-between; gap: 10px; width: 100%; text-align: left; }
+.searchResults :global(.MuiListItemButton-root) > span { font-size: 12px; color: var(--muted); }
 @media (max-width: 1100px) { .tripGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 640px) {
   .desktopActions { display: none; }
-  .tripCard { padding-bottom: 20px; touch-action: pan-y; transition: transform .18s ease; }
-  .draggingCard { transition: none; }
+  .tripCard:global(.MuiCard-root) { padding-bottom: 20px; touch-action: pan-y; transition: transform .18s ease; }
+  .tripCard.draggingCard { transition: none; }
   .cardShell { overflow: hidden; border-radius: 12px; background: var(--paper); }
   .swipeHint { display: block; font-size: 12px; color: var(--muted); margin: -8px 0 16px; }
   .swipeActions { position: absolute; inset: 0 0 0 auto; display: flex; width: 152px; }
-  .swipeActions button { width: 76px; border: 0; color: var(--card); background: var(--green-strong); font-size: 14px; }
-  .swipeActions .swipeDelete { background: var(--error); }
+  .swipeActions button { width: 76px; border-radius: 0; }
   .overviewActions { justify-content: flex-start; }
   .scheduleHeader { padding: 20px 16px 12px; }
   .scheduleHint { padding: 0 16px 16px; }
@@ -135,7 +126,7 @@ button:disabled { opacity: .6; }
   .scheduleCity { padding-left: 12px; grid-template-columns: 18px minmax(0, 1fr); }
   .scheduleCity strong { font-size: 18px; }
   .scheduleCorner { padding-left: 12px; }
-  .stayBar { padding: 8px 6px; margin: 0 3px; font-size: 12px; }
+  .scheduleTrack .stayBar { padding: 8px 6px; margin: 0 3px; font-size: 12px; }
   .pageHeader { flex-wrap: wrap; align-items: flex-start; }
   .pageHeader h1 { font-size: 34px; }
   .tripGrid { grid-template-columns: 1fr; }
@@ -144,9 +135,13 @@ button:disabled { opacity: .6; }
   .day time { padding: 0; font-weight: 600; }
   .dialog { width: 100vw; height: 100dvh; max-height: 100dvh; max-width: 100vw; border: 0; border-radius: 0; padding: 20px 16px calc(24px + env(safe-area-inset-bottom)); margin: 0; }
   .dialog[role=alertdialog] { height: auto; margin: auto; width: calc(100vw - 24px); border-radius: 12px; }
+  .materialDialog .materialTitle { padding: 16px; }
+  .materialDialog .materialContent { padding-inline: 16px; }
+  .materialActions { padding-bottom: calc(14px + env(safe-area-inset-bottom)); }
+  .materialActions > span { flex-basis: 100%; }
   .twoColumns { grid-template-columns: 1fr; }
   .formActions { position: sticky; bottom: -24px; padding: 14px 0; background: var(--card); }
   .formActions span { flex-basis: 100%; }
-  .searchResults button { flex-wrap: wrap; }
+  .searchResults :global(.MuiListItemButton-root) { flex-wrap: wrap; }
   .pagination { gap: 8px; }
 }
