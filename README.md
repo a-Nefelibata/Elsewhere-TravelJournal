@@ -4,7 +4,7 @@
 
 ## 当前进度
 
-第 5 阶段完成：在足迹首页、旅程与图文日记基础上，新增三类旅行统计和自定义城市榜单，支持图表下钻、排序理由、失效条目保留及统一保存保护。个人数据库不会加入虚构旅行记录。第6阶段等待明确开工指令。
+第6阶段已实现并完成本机验收，等待用户验收：六阶段功能包含旅程、图文日记、足迹地图、统计和榜单；本轮补齐窄屏边界换行、卡片键盘操作、对话框焦点恢复与配套备份恢复工具。个人数据库不会加入虚构旅行记录。物理手机设备行为尚未在本轮新增验收。
 
 ## 本机环境
 
@@ -150,10 +150,12 @@ API 列表返回 `items / total / offset / limit`；旅程列表分页，城市�
 
 第5阶段验收见 [docs/STEP_5_VERIFICATION.md](docs/STEP_5_VERIFICATION.md)。需迁移至0004（本机已升级），仅追加榜单表；没有新增依赖。统计使用已保存数据，月度到访截止APP_TIMEZONE的今天，范围不改变大洲分布。榜单的旧失效条目允许保留，新加入城市必须具有有效足迹。
 
-下一步为第6阶段：手机适配、空态／失败状态总检查、回归、数据库与上传文件备份说明；等待用户明确指令。
+第6阶段验收见[docs/STEP_6_VERIFICATION.md](docs/STEP_6_VERIFICATION.md)，含390px适配、空态／失败／上传重试、服务重启持久化和独立数据库恢复演练。代码直接在main，不自动提交。
 
 2026-10-18 第 3 步修订与本机浏览器验收见 [docs/STEP_3_REVISION_VERIFICATION.md](docs/STEP_3_REVISION_VERIFICATION.md)；可选封面需要迁移至 0003，既有旅程默认无封面。手机端只通过左滑露出编辑/删除，不显示省略菜单。本轮未做手机实机验证。
 
 第 3 阶段验收见 [docs/STEP_3_VERIFICATION.md](docs/STEP_3_VERIFICATION.md)。日记支持 JPEG/PNG/WebP，每张至多 10 MiB；上传后还需手动保存文章，失败可逐项重试。移除图片节点或删除日记不会立即删除磁盘文件，以免取消编辑后原图丢失；第一版没有自动孤儿文件清理。后续手动清理需先备份数据库与上传目录，再扫描所有日记正文的 mediaId 引用，核对未引用资源后显式删除。
 
-完整备份恢复说明在第 6 阶段交付；保留 PostgreSQL 原卷，后续备份需同时包含数据库与上传目录。第 2 阶段验收见 [docs/STEP_2_VERIFICATION.md](docs/STEP_2_VERIFICATION.md)，截图位于 `docs/assets/step-2-*.jpg`。
+配套备份恢复操作见[docs/BACKUP_RESTORE.md](docs/BACKUP_RESTORE.md)。保留PostgreSQL原卷；停写后使用`backend/scripts/backup.py create --writes-stopped`备份数据库与原图，`verify`核对hash，`restore`仅创建新的专属数据库和新上传目录，拒绝覆盖个人库。默认`backups/`已被Git忽略，`.env`需另行安全保管；本轮只做隔离恢复演练，没有代替用户创建个人真实备份。
+
+第2阶段验收见[docs/STEP_2_VERIFICATION.md](docs/STEP_2_VERIFICATION.md)，截图位于`docs/assets/step-2-*.jpg`。

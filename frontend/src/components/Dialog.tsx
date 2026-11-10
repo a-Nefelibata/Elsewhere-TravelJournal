@@ -7,8 +7,12 @@ export function Dialog({ title, children, onClose, alert = false }: { title: str
   const heading = useRef(`dialog-${Math.random().toString(36).slice(2)}`).current
   useEffect(() => {
     const dialog = ref.current!
+    const trigger = document.activeElement as HTMLElement | null
     dialog.showModal()
-    return () => dialog.close()
+    return () => {
+      dialog.close()
+      if (trigger?.isConnected && !trigger.closest('[aria-hidden="true"]')) trigger.focus({ preventScroll: true })
+    }
   }, [])
   return <dialog ref={ref} className={styles.dialog} aria-labelledby={heading} role={alert ? 'alertdialog' : undefined} onCancel={(event) => { event.preventDefault(); onClose() }}>
     <header className={styles.dialogHeader}><h2 id={heading}>{title}</h2><button type="button" className={styles.close} aria-label="关闭表单" onClick={onClose}>×</button></header>
