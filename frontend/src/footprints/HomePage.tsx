@@ -12,7 +12,6 @@ import type { Page, Trip } from '../trips/types'
 import { dateRange } from '../trips/rules'
 import { WorldMap } from './WorldMap'
 import { FootprintDetails } from './FootprintDetails'
-import { PlaceList } from './PlaceList'
 import { selectedParams, selectionFromParams } from './rules'
 import type { Footprints, Selection } from './types'
 import styles from './Footprints.module.css'
@@ -25,7 +24,7 @@ export function HomePage() {
   const [error, setError] = useState('')
   const [tripError, setTripError] = useState('')
   const [retry, setRetry] = useState(0)
-  const trigger = useRef<HTMLElement | null>(null)
+  const mapContainer = useRef<HTMLDivElement>(null)
   useEffect(() => {
     const controller = new AbortController()
     setError(''); setTripError(''); setData(null); setTrips(null)
@@ -34,11 +33,12 @@ export function HomePage() {
     return () => controller.abort()
   }, [retry])
   const select = (value: Selection) => {
-    const active = document.activeElement as HTMLElement | null
-    if (!active?.closest('[aria-label="足迹详情"]')) trigger.current = active
-    setParams(selectedParams(value))
+    const country = value.kind === 'city' ? data?.cities.find((city) => city.id === Number(value.id))?.country_code : value.id
+    setParams(selectedParams(country ? { kind: 'country', id: country } : value))
   }
-  const close = () => { setParams({}); trigger.current?.focus() }
+  const selectedCountry = selection?.kind === 'city' ? data?.cities.find((city) => city.id === Number(selection.id))?.country_code : selection?.id
+  const countrySelection: Selection | null = selectedCountry ? { kind: 'country', id: selectedCountry } : null
+  const close = () => setParams({})
   return <>
     <section className={styles.summary} aria-label="旅行足迹摘要">
       <div><strong>{data?.summary.country_count ?? '—'}</strong><span>去过的国家／地区</span></div><div><strong>{data?.summary.city_count ?? '—'}</strong><span>到访城市</span></div><div><strong>{data?.summary.trip_count ?? '—'}</strong><span>段旅程</span></div>
@@ -48,18 +48,16 @@ export function HomePage() {
       <div><Button color="error" onClick={() => setRetry((value) => value + 1)}>重新读取足迹</Button></div>
     </Alert>}
     {!data && !error && <p role="status" className={styles.loading}>正在整理你的真实足迹…</p>}
-    <div className={`${styles.mapLayout} ${selection ? styles.withDetail : ''}`}>
+    <div ref={mapContainer} className={styles.mapLayout}>
       <Paper component="section" variant="outlined" className={styles.mapCard} aria-label="世界足迹">
-        <WorldMap countries={data?.countries || []} cities={data?.cities || []} selection={selection} onSelect={select} />
-        {data && !data.cities.length && <div className={styles.mapEmpty}>
+        <WorldMap countries={data?.countries || []} cities={data?.cities || []} selection={countrySelection} onSelect={select} />
+        {data && data.summary.trip_count > 0 && !data.cities.length && <div className={styles.mapEmpty}>
           <p>世界很大，第一段回忆从这里开始。</p><span className={styles.mapEmptyNote}>只有已到访且计入足迹的停留，才会点亮地图。</span>
-          <Button component={Link} variant="outlined" startIcon={<AddIcon />} to="/trips?new=1">{data.summary.trip_count ? '新建旅程' : '创建第一段旅程'}</Button>
-          {data.summary.trip_count > 0 && <Button component={Link} endIcon={<ArrowForwardIcon />} to="/trips">为已有旅程补充停留</Button>}
+          <Button component={Link} endIcon={<ArrowForwardIcon />} to="/trips">为已有旅程补充停留</Button>
         </div>}
       </Paper>
-      {selection && <FootprintDetails selection={selection} onSelect={select} onClose={close} />}
+      {selection && <FootprintDetails selection={countrySelection ?? selection} container={mapContainer} onClose={close} />}
     </div>
-    {data && <PlaceList data={data} selection={selection} onSelect={select} />}
     <section className={styles.recent} aria-label="最近旅程">
       <header><h2>最近旅程</h2><Button component={Link} endIcon={<ArrowForwardIcon />} to="/trips">查看全部</Button></header>
       {tripError ? <Alert severity="error">{tripError}<div><Button color="error" onClick={() => setRetry((value) => value + 1)}>重试最近旅程</Button></div></Alert>

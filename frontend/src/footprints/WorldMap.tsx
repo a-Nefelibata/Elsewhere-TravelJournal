@@ -23,7 +23,7 @@ export function WorldMap({ countries, cities, selection, onSelect }: { countries
     const controller = new AbortController()
     setError('')
     fetch('/data/world.geojson', { signal: controller.signal }).then((response) => {
-      if (!response.ok) throw new Error('本地地图读取失败，仍可从下方文字列表打开足迹。')
+      if (!response.ok) throw new Error('本地地图读取失败，请重试。')
       return response.json()
     }).then(setMap).catch((failure) => { if (!controller.signal.aborted) setError(failure.message) })
     return () => controller.abort()
@@ -64,6 +64,6 @@ export function WorldMap({ countries, cities, selection, onSelect }: { countries
     </ComposableMap>}
     {hover && <Paper variant="outlined" className={styles.mapTooltip} style={{ left: hover.x, top: hover.y }} role="tooltip"><strong>{hover.name}</strong><p>{hover.cities}</p><small>{hover.trips} 段旅程 · 停留 {hover.days} 天</small></Paper>}
     <div className={styles.mapLegend}><span><i />已到访国家／地区</span><span><i className={styles.cityDot} />城市</span><small>拖动移动 · 滚轮或按钮缩放</small></div>
-    <small className={styles.attribution}>地图：Natural Earth · 城市目录：GeoNames，CC BY 4.0。小地区与密集城市也可从文字列表查看。</small>
+    <small className={styles.attribution}>地图：Natural Earth · 城市目录：GeoNames，CC BY 4.0。</small>
   </div>
 }

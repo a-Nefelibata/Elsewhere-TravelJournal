@@ -3,7 +3,6 @@ import { NavLink, Outlet, useLocation } from 'react-router-dom'
 import Button from '@mui/material/Button'
 import ListItemButton from '@mui/material/ListItemButton'
 import Paper from '@mui/material/Paper'
-import AddIcon from '@mui/icons-material/Add'
 import BarChartOutlinedIcon from '@mui/icons-material/BarChartOutlined'
 import EmojiEventsOutlinedIcon from '@mui/icons-material/EmojiEventsOutlined'
 import ExploreOutlinedIcon from '@mui/icons-material/ExploreOutlined'
@@ -62,7 +61,6 @@ export function App() {
     <main className={styles.main} id="main" tabIndex={-1}>
       {!isTripPage && !pathname.startsWith('/rankings') && <header className={styles.header}>
         <div><h1>{page?.title ?? '页面未找到'}</h1><p>{page?.subtitle ?? '从导航返回你的旅行日志。'}</p></div>
-        {pathname === '/' && <Button component={NavLink} variant="contained" startIcon={<AddIcon />} to="/trips?new=1">新建旅程</Button>}
       </header>}
 
       {isTripPage || pathname === '/' || pathname === '/statistics' || pathname.startsWith('/rankings') ? <Outlet /> : <Paper component="section" variant="outlined" className={styles.emptyCard}>
