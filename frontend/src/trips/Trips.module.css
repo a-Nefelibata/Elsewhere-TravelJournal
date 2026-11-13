@@ -106,10 +106,6 @@ button:disabled { opacity: .6; }
 .notice p { font-size: 13px; margin-top: 6px; }
 .notice ul { padding-left: 20px; margin: 10px 0; }
 .notice li button { margin-left: 8px; font-size: 13px; }
-.searchResults { overflow: auto; max-height: 180px; }
-.searchResults > p { padding: 16px; }
-.searchResults :global(.MuiListItemButton-root) { justify-content: space-between; gap: 10px; width: 100%; text-align: left; }
-.searchResults :global(.MuiListItemButton-root) > span { font-size: 12px; color: var(--muted); }
 @media (max-width: 1100px) { .tripGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 640px) {
   .desktopActions { display: none; }
@@ -142,6 +138,5 @@ button:disabled { opacity: .6; }
   .twoColumns { grid-template-columns: 1fr; }
   .formActions { position: sticky; bottom: -24px; padding: 14px 0; background: var(--card); }
   .formActions span { flex-basis: 100%; }
-  .searchResults :global(.MuiListItemButton-root) { flex-wrap: wrap; }
   .pagination { gap: 8px; }
 }

@@ -35,7 +35,7 @@ def rows(path):
 
 
 def main():
-    country_rows = [{'code': row[0], 'name': row[4], 'continent': row[8]} for row in rows(DATA / 'countryInfo.txt')]
+    country_rows = [{'code': row[0], 'name': row[4], 'continent': row[8]} for row in rows(DATA / 'countryInfo.txt') if row[0] != 'TW']
     codes = {row['code'] for row in country_rows}
     region_path = DATA / 'admin1CodesASCII.txt'
     regions = {row[0]: row[1] for row in rows(region_path)}
@@ -44,15 +44,16 @@ def main():
     with zipfile.ZipFile(DATA / 'cities15000.zip') as archive:
         for line in archive.read('cities15000.txt').decode('utf-8').splitlines():
             row = line.split('\t')
-            if row[8] not in codes:
+            country_code = 'CN' if row[8] == 'TW' else row[8]
+            if country_code not in codes:
                 skipped.add(row[8])
                 continue
             name = CHINESE_NAMES.get(row[0], row[1])
             city_rows.append({
                 'name': name, 'source_id': f'geonames:{row[0]}',
                 'aliases': list(dict.fromkeys(alias for alias in [row[1], row[2], *row[3].split(',')] if alias and alias != name)),
-                'region': regions.get(f'{row[8]}.{row[10]}', row[10] or None),
-                'country_code': row[8], 'latitude': float(row[4]), 'longitude': float(row[5]),
+                'region': '台湾' if row[8] == 'TW' else regions.get(f'{row[8]}.{row[10]}', row[10] or None),
+                'country_code': country_code, 'latitude': float(row[4]), 'longitude': float(row[5]),
             })
 
     engine = make_engine(Settings())
@@ -79,6 +80,8 @@ def main():
         country = properties.get('ISO_A2_EH') or properties.get('ISO_A2')
         if country == '-99':
             country = {'KOS': 'XK', 'SOL': 'SO', 'CYN': 'CY'}.get(properties.get('ADM0_A3'))
+        if country == 'TW':
+            country = 'CN'
         feature['properties'] = {'country_code': country, 'name': properties['ADMIN']}
     (ROOT / 'frontend/public/data/world.geojson').write_text(json.dumps(source, ensure_ascii=False, separators=(',', ':')), encoding='utf-8')
     hashes = {path.name: hashlib.sha256(path.read_bytes()).hexdigest() for path in sorted(DATA.iterdir()) if path.suffix in ('.txt', '.zip', '.geojson')}

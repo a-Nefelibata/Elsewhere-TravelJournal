@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
+import Autocomplete, { createFilterOptions } from '@mui/material/Autocomplete'
 import Button from '@mui/material/Button'
 import Paper from '@mui/material/Paper'
 import TextField from '@mui/material/TextField'
@@ -11,6 +12,9 @@ import styles from './Trips.module.css'
 export function CityForm({ countries, name, country, priorDirty, onClose, onNavigateAway, onSaved }: { countries: Country[]; name: string; country: string; priorDirty: boolean; onClose: () => void; onNavigateAway: () => void; onSaved: (city: City) => void }) {
   const [form, setForm] = useState<CityInput>({ name, country_code: country, region: '', latitude: '', longitude: '' })
   const [initial] = useState(() => snapshot(form))
+  const [countryQuery, setCountryQuery] = useState(() => country ? countryName(country, country) : '')
+  const orderedCountries = useMemo(() => [...countries].sort((a, b) =>
+    countryName(a.code, a.name).localeCompare(countryName(b.code, b.name), 'zh-Hans-u-co-pinyin')), [countries])
   const [duplicates, setDuplicates] = useState<City[]>([])
   useEffect(() => {
     const controller = new AbortController()
@@ -24,14 +28,24 @@ export function CityForm({ countries, name, country, priorDirty, onClose, onNavi
   }, [form.name, form.country_code])
   const change = (key: keyof CityInput, value: string) => setForm((current) => ({ ...current, [key]: value }))
   return <FormDialog material title="补充城市目录" dirty={snapshot(form) !== initial} navigationDirty={priorDirty} onClose={onClose} onNavigateAway={onNavigateAway} onSaved={onSaved} saveLabel="保存城市"
-    onSave={() => api<City>('/cities', { method: 'POST', body: JSON.stringify({ ...form, latitude: Number(form.latitude), longitude: Number(form.longitude) }) })}>
+    onSave={() => {
+      if (!form.country_code) return Promise.reject(new Error('请从选项中选择国家／地区。'))
+      return api<City>('/cities', { method: 'POST', body: JSON.stringify({ ...form, latitude: Number(form.latitude), longitude: Number(form.longitude) }) })
+    }}>
     <TextField label="城市名称" required value={form.name} onChange={(event) => change('name', event.target.value)}
       slotProps={{ htmlInput: { maxLength: 160, 'data-dialog-autofocus': '' } }} />
-    <TextField label="国家／地区" required select value={form.country_code} onChange={(event) => change('country_code', event.target.value)}
-      slotProps={{ select: { native: true }, inputLabel: { shrink: true } }}>
-      <option value="">请选择</option>
-      {countries.map((item) => <option key={item.code} value={item.code}>{countryName(item.code, item.name)}</option>)}
-    </TextField>
+    <Autocomplete options={orderedCountries} value={countries.find((item) => item.code === form.country_code) ?? null}
+      inputValue={countryQuery} clearOnBlur={false} noOptionsText="没有匹配的国家／地区"
+      getOptionLabel={(item) => countryName(item.code, item.name)} getOptionKey={(item) => item.code}
+      isOptionEqualToValue={(option, value) => option.code === value.code}
+      filterOptions={createFilterOptions<Country>({ stringify: (item) => `${countryName(item.code, item.name)} ${item.name} ${item.code}` })}
+      onInputChange={(_, value, reason) => {
+        if (reason === 'input' || reason === 'clear') { setCountryQuery(value); change('country_code', '') }
+      }}
+      onChange={(_, item) => { change('country_code', item?.code ?? ''); setCountryQuery(item ? countryName(item.code, item.name) : '') }}
+      renderInput={(params) => <TextField {...params} label="国家／地区" required
+        error={!!countryQuery && !form.country_code}
+        helperText={countryQuery && !form.country_code ? '请从选项中选择国家／地区。' : undefined} />} />
     {duplicates.length > 0 && <Paper variant="outlined" className={styles.notice}>
       <strong>目录中已有同名城市</strong>
       <ul>{duplicates.map((item) => <li key={item.id}>{item.name} · {item.region || '未注明地区'}<Button onClick={() => onSaved(item)}>使用此城市</Button></li>)}</ul>

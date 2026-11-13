@@ -34,7 +34,25 @@ def main():
                     INSERT INTO trips(name,start_date,end_date,memory)
                     VALUES ('迁移保留测试','2026-01-01','2026-01-02','已有旅程') RETURNING id
                 """)).scalar_one()
+                connection.execute(text("INSERT INTO countries (code,name,continent) VALUES ('TW','Taiwan','AS')"))
+                taiwan_city_id = connection.execute(text("""
+                    INSERT INTO cities (name,region,country_code,latitude,longitude,source_id)
+                    VALUES ('台北','Taipei','TW',25.03,121.57,'geonames:1668341') RETURNING id
+                """)).scalar_one()
+                stay_id = connection.execute(text("""
+                    INSERT INTO stays (trip_id,city_id,start_date,end_date,status,include_in_footprint)
+                    VALUES (:trip,:city,'2026-01-01','2026-01-02','visited',true) RETURNING id
+                """), {'trip': existing_trip_id, 'city': taiwan_city_id}).scalar_one()
+                command.upgrade(config, '0004')
+                ranking_id = connection.execute(text("INSERT INTO rankings (name) VALUES ('保留排序') RETURNING id")).scalar_one()
+                connection.execute(text("""
+                    INSERT INTO ranking_items (ranking_id,city_id,reason,position) VALUES (:ranking,:city,'保留理由',1)
+                """), {'ranking': ranking_id, 'city': taiwan_city_id})
                 command.upgrade(config, 'head')
+                assert tuple(connection.execute(text('SELECT country_code,region,source_id FROM cities WHERE id=:id'), {'id': taiwan_city_id}).one()) == ('CN', '台湾', 'geonames:1668341')
+                assert connection.execute(text("SELECT count(*) FROM countries WHERE code='TW'")).scalar_one() == 0
+                assert tuple(connection.execute(text('SELECT city_id,include_in_footprint FROM stays WHERE id=:id'), {'id': stay_id}).one()) == (taiwan_city_id, True)
+                assert tuple(connection.execute(text('SELECT city_id,reason,position FROM ranking_items WHERE ranking_id=:id'), {'id': ranking_id}).one()) == (taiwan_city_id, '保留理由', 1)
                 existing_trip = connection.execute(text('SELECT name,memory,cover_media_id FROM trips WHERE id=:id'), {'id': existing_trip_id}).one()
                 assert tuple(existing_trip) == ('迁移保留测试', '已有旅程', None)
                 assert set(inspect(connection).get_table_names()) == {'countries', 'cities', 'trips', 'stays', 'diaries', 'diary_stays', 'media', 'rankings', 'ranking_items', 'alembic_version'}
