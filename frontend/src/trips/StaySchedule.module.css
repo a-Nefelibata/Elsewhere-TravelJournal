@@ -1,0 +1,52 @@
+.schedule:global(.MuiPaper-root) {
+  min-width: 0;
+  max-width: 100%;
+  border-radius: 12px;
+  overflow: hidden;
+}
+.header { display: flex; align-items: baseline; gap: 12px 24px; flex-wrap: wrap; padding: 24px 24px 8px; }
+.header h2 { font-size: 26px; }
+.header p, .hint { font-size: 13px; color: var(--muted); line-height: 1.8; }
+.hint { padding: 0 24px 20px; }
+.scroll { overflow-x: auto; overscroll-behavior-x: contain; }
+.calendar { min-width: 700px; }
+.weekdays, .days, .bars { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
+.weekdays { background: var(--paper); border-block: 1px solid var(--border); }
+.weekdays > div { text-align: center; padding: 12px 8px; font-size: 13px; color: var(--muted); }
+.week { position: relative; min-height: calc(48px + var(--lanes) * 40px + 16px); border-bottom: 1px solid var(--border); }
+.week:last-child { border-bottom: 0; }
+.days { position: absolute; inset: 0; }
+.days > div { min-width: 0; border-right: 1px solid var(--border); }
+.days > div:last-child { border-right: 0; }
+.days time { display: block; padding: 12px 10px; font-size: 12px; font-variant-numeric: tabular-nums; }
+.days .outside { color: var(--muted); background: var(--paper); }
+.outside time { opacity: .55; }
+.bars { position: relative; padding-top: 48px; padding-bottom: 16px; grid-auto-rows: 36px; row-gap: 4px; }
+.bars .bar {
+  min-width: 0;
+  margin: 0 3px;
+  padding: 6px 8px;
+  display: flex;
+  justify-content: flex-start;
+  gap: 4px;
+  border: 1px solid var(--bar-border);
+  border-radius: 5px;
+  background: var(--bar-background);
+  color: var(--bar-text);
+  font-size: 12px;
+  line-height: 1.5;
+  text-align: left;
+}
+.bar:hover { filter: brightness(.96); }
+.barLabel { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.bars .quiet { background: #e9e6e0; border-color: #b9b3a9; color: #69645d; }
+.bars .continuedBefore { margin-left: 0; border-left-style: dashed; border-top-left-radius: 0; border-bottom-left-radius: 0; }
+.bars .continuedAfter { margin-right: 0; border-right-style: dashed; border-top-right-radius: 0; border-bottom-right-radius: 0; }
+.empty { padding: 20px 24px; font-size: 14px; color: var(--muted); }
+.outsideActions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.outsideActions :global(.MuiButton-root) { white-space: normal; overflow-wrap: anywhere; text-align: left; }
+@media (max-width: 640px) {
+  .header { padding: 20px 16px 8px; }
+  .header h2 { font-size: 24px; }
+  .hint { padding: 0 16px 16px; }
+}

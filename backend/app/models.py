@@ -56,6 +56,7 @@ class Stay(Base):
     __table_args__ = (
         CheckConstraint('end_date >= start_date', name='dates'),
         CheckConstraint("status IN ('pending','visited')", name='status'),
+        CheckConstraint("color IN ('pink','purple','blue','yellow','green','orange')", name='color'),
     )
 
     id: Mapped[int] = mapped_column(primary_key=True)
@@ -65,6 +66,7 @@ class Stay(Base):
     end_date: Mapped[date] = mapped_column(Date)
     status: Mapped[str] = mapped_column(String(10))
     include_in_footprint: Mapped[bool] = mapped_column()
+    color: Mapped[str] = mapped_column(String(10), default='pink', server_default='pink')
 
 
 class Diary(Base):

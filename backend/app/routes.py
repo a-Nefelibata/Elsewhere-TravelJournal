@@ -63,7 +63,7 @@ def validate_trip_cover(payload: TripInput, session: Session):
 def stay_output(stay: Stay, session: Session):
     city = required(session, City, stay.city_id)
     country = required(session, Country, city.country_code)
-    return {field: getattr(stay, field) for field in ('id', 'trip_id', 'city_id', 'start_date', 'end_date', 'status', 'include_in_footprint')} | {
+    return {field: getattr(stay, field) for field in ('id', 'trip_id', 'city_id', 'start_date', 'end_date', 'status', 'include_in_footprint', 'color')} | {
         'city': city_output(city, country),
         'footprint_active': stay.status == 'visited' and stay.include_in_footprint,
     }
@@ -165,6 +165,8 @@ def stays(trip_id: int, offset: int = Query(0, ge=0), limit: int = Query(50, ge=
 
 def stay_values(payload: StayInput, request: Request, existing: Stay | None = None):
     values = payload.model_dump()
+    if existing is not None and 'color' not in payload.model_fields_set:
+        values['color'] = existing.color
     if values['status'] is None:
         today = datetime.now(ZoneInfo(request.app.state.settings.app_timezone)).date()
         values['status'] = existing.status if existing else ('pending' if payload.start_date > today else 'visited')

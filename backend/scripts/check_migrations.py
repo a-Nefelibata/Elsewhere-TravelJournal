@@ -49,6 +49,7 @@ def main():
                     INSERT INTO ranking_items (ranking_id,city_id,reason,position) VALUES (:ranking,:city,'保留理由',1)
                 """), {'ranking': ranking_id, 'city': taiwan_city_id})
                 command.upgrade(config, 'head')
+                assert connection.execute(text('SELECT color FROM stays WHERE id=:id'), {'id': stay_id}).scalar_one() == 'pink'
                 assert tuple(connection.execute(text('SELECT country_code,region,source_id FROM cities WHERE id=:id'), {'id': taiwan_city_id}).one()) == ('CN', '台湾', 'geonames:1668341')
                 assert connection.execute(text("SELECT count(*) FROM countries WHERE code='TW'")).scalar_one() == 0
                 assert tuple(connection.execute(text('SELECT city_id,include_in_footprint FROM stays WHERE id=:id'), {'id': stay_id}).one()) == (taiwan_city_id, True)

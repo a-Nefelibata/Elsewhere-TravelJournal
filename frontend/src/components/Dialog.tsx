@@ -70,12 +70,13 @@ function DialogAction({ material, tone, ...props }: ComponentPropsWithoutRef<'bu
     : <button className={tone ? styles[tone] : undefined} {...props} />
 }
 
-export function FormDialog<T>({ title, dirty, navigationDirty = false, children, onClose, onNavigateAway, onSave, onSaved, saveLabel = '保存', saveDisabled = false, material = false }: {
+export function FormDialog<T>({ title, dirty, navigationDirty = false, children, onClose, onNavigateAway, onSave, onSaved, saveLabel = '保存', saveDisabled = false, material = false, onDelete }: {
   title: string; dirty: boolean; children: ReactNode; onClose: () => void;
   onNavigateAway: () => void;
   navigationDirty?: boolean;
   onSave: () => Promise<T>; onSaved: (result: T) => void; saveLabel?: string;
   saveDisabled?: boolean; material?: boolean;
+  onDelete?: () => void;
 }) {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
@@ -111,7 +112,9 @@ export function FormDialog<T>({ title, dirty, navigationDirty = false, children,
         {error && (material ? <Alert severity="error" sx={{ mt: 2 }}>{error}</Alert> : <p className={styles.error} role="alert">{error}</p>)}
         <footer className={actions}>
           <span>{busy ? '保存中…' : dirty ? '有未保存的修改' : '未修改'}</span>
-          <DialogAction material={material} type="button" onClick={requestClose} disabled={busy}>取消</DialogAction>
+          {onDelete
+            ? <DialogAction material={material} type="button" tone="danger" onClick={onDelete} disabled={busy}>删除停留</DialogAction>
+            : <DialogAction material={material} type="button" onClick={requestClose} disabled={busy}>取消</DialogAction>}
           <DialogAction material={material} type="submit" tone="primary" disabled={busy || saveDisabled}>{busy ? '保存中…' : saveLabel}</DialogAction>
         </footer>
       </form>

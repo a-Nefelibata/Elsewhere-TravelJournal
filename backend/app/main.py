@@ -49,7 +49,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     @application.exception_handler(RequestValidationError)
     async def invalid_input(request: Request, error: RequestValidationError):
-        labels = {'name': '名称', 'start_date': '开始日期', 'end_date': '结束日期', 'latitude': '纬度', 'longitude': '经度', 'country_code': '国家', 'city_id': '城市', 'memory': '一句话回忆', 'status': '到访状态', 'limit': '每页数量', 'offset': '页码'}
+        labels = {'name': '名称', 'start_date': '开始日期', 'end_date': '结束日期', 'latitude': '纬度', 'longitude': '经度', 'country_code': '国家', 'city_id': '城市', 'memory': '一句话回忆', 'status': '到访状态', 'color': '停留颜色', 'limit': '每页数量', 'offset': '页码'}
         descriptions = []
         for item in error.errors():
             field = labels.get(str(item['loc'][-1]), '表单')

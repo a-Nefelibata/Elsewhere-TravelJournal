@@ -8,11 +8,12 @@
 .titleInput :global(.MuiInputBase-input) { font: clamp(28px, 4vw, 34px)/1.5 var(--heading-font); }
 .dates { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
 .dates > :global(.MuiTextField-root) { min-width: 0; max-width: 100%; }
+.dates > :global(.MuiPickersTextField-root) { min-width: 0; width: 220px; max-width: 100%; }
 .associations:global(.MuiAccordion-root) { background: transparent; border-bottom: 1px solid var(--border); color: var(--green-strong); }
 .associations :global(.MuiAccordionSummary-content) { font-size: 14px; font-weight: 600; }
 .associationOptions { display: grid; gap: 6px; color: var(--text); }
 .associationOptions p { font-size: 13px; color: var(--muted); line-height: 1.8; }
-.toolbar { display: flex; flex-wrap: wrap; gap: 5px; padding: 18px 0; border-bottom: 1px solid var(--border); margin-bottom: 22px; }
+.toolbar { position: sticky; top: var(--diary-save-bar-height, 0px); z-index: 4; background: var(--card); display: flex; flex-wrap: wrap; gap: 5px; padding: 18px 0; border-bottom: 1px solid var(--border); margin-bottom: 22px; }
 .toolbar button { font-size: 13px; border-color: transparent; padding: 7px 9px; background: var(--paper); }
 .toolbar button[aria-pressed=true] { background: #dee6d8; color: var(--green-strong); border-color: var(--green); }
 .toolbar button:hover, .uploadButton:hover { border-color: var(--green); }

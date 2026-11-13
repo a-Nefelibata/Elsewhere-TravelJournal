@@ -25,6 +25,28 @@ def city(client, name='同名城市', region='测试地区'):
     return response.json()
 
 
+def test_stay_colors_default_persist_and_validate(client):
+    journey = trip(client)
+    place = city(client)
+    endpoint = f"/api/trips/{journey['id']}/stays"
+    values = {'city_id': place['id'], 'start_date': '2026-01-01', 'end_date': '2026-01-02', 'status': 'visited'}
+    created = client.post(endpoint, json=values).json()
+    assert created['color'] == 'pink'
+    url = f"/api/stays/{created['id']}"
+    for color in ('pink', 'purple', 'blue', 'yellow', 'green', 'orange'):
+        response = client.put(url, json=values | {'color': color})
+        assert response.status_code == 200
+        assert response.json()['color'] == color
+        assert client.get(endpoint).json()['items'][0]['color'] == color
+    # Older clients may save dates without knowing about the color field.
+    assert client.put(url, json=values).json()['color'] == 'orange'
+    assert client.get(f"/api/footprints/cities/{place['id']}").json()['visits'][0]['color'] == 'orange'
+    for invalid in ('red', '', None):
+        assert client.put(url, json=values | {'color': invalid}).status_code == 422
+        assert client.post(endpoint, json=values | {'color': invalid}).status_code == 422
+    assert client.get(endpoint).json()['items'][0]['color'] == 'orange'
+
+
 def test_trip_crud_and_paginated_order(client):
     first = trip(client)
     assert first['city_names'] == []

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Link, useBeforeUnload, useBlocker, useLocation, useNavigate } from 'react-router-dom'
 import Accordion from '@mui/material/Accordion'
 import AccordionDetails from '@mui/material/AccordionDetails'
@@ -14,6 +14,7 @@ import ArrowBackIcon from '@mui/icons-material/ArrowBack'
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
 import { api } from '../api'
 import { MaterialDialog } from '../components/Dialog'
+import { DateInput } from '../components/DateInput'
 import type { Stay, Trip } from '../trips/types'
 import { dateRange } from '../trips/rules'
 import type { Diary, DiaryInput } from './types'
@@ -33,6 +34,18 @@ export function DiaryEditor({ trip, stays, diaryId, today }: { trip: Trip; stays
   const [pending, setPending] = useState(0)
   const [reload, setReload] = useState(0)
   const [editorVersion, setEditorVersion] = useState(0)
+  const pageRef = useRef<HTMLDivElement>(null)
+  const saveBarRef = useRef<HTMLDivElement>(null)
+  useLayoutEffect(() => {
+    const page = pageRef.current
+    const bar = saveBarRef.current
+    if (!page || !bar) return
+    const updateHeight = () => page.style.setProperty('--diary-save-bar-height', `${bar.getBoundingClientRect().height}px`)
+    updateHeight()
+    const observer = new ResizeObserver(updateHeight)
+    observer.observe(bar)
+    return () => observer.disconnect()
+  }, [Boolean(form && initial)])
   const lastSaved = useRef<DiaryInput | null>(null)
   const loadedId = useRef<string | null>(null)
   const saving = useRef(false)
@@ -82,8 +95,8 @@ export function DiaryEditor({ trip, stays, diaryId, today }: { trip: Trip; stays
     {error ? <Alert severity="error" action={<Button color="error" onClick={() => setReload((value) => value + 1)}>重试</Button>}>{error}</Alert> : <p role="status">正在读取日记…</p>}
     <Button component={Link} startIcon={<ArrowBackIcon />} to={`/trips/${trip.id}?tab=diaries`}>返回日记列表</Button>
   </section>
-  return <>
-    <div className={styles.saveBar}>
+  return <div ref={pageRef}>
+    <div ref={saveBarRef} className={styles.saveBar}>
       <Button component={Link} startIcon={<ArrowBackIcon />} to={`/trips/${trip.id}?tab=diaries`}>{trip.name} · 日记</Button>
       <div><Chip size="small" variant="outlined" role="status" color={error ? 'error' : 'default'}
         sx={dirty && !error ? { color: '#885b63', borderColor: 'secondary.main' } : undefined}
@@ -100,11 +113,10 @@ export function DiaryEditor({ trip, stays, diaryId, today }: { trip: Trip; stays
         <TextField label="日记标题" variant="standard" className={styles.titleInput} placeholder="未命名日记" value={form.title}
           slotProps={{ inputLabel: { shrink: true }, htmlInput: { maxLength: 200 } }} onChange={(e) => setForm({ ...form, title: e.target.value })} />
         <div className={styles.dates}>
-          <TextField label="记录开始日期" size="small" type="date" required value={form.start_date} slotProps={{ inputLabel: { shrink: true } }}
-            onChange={(e) => setForm({ ...form, start_date: e.target.value })} />
-          <TextField label="记录结束日期" size="small" type="date" required value={form.end_date}
-            slotProps={{ inputLabel: { shrink: true }, htmlInput: { min: form.start_date } }}
-            onChange={(e) => setForm({ ...form, end_date: e.target.value })} />
+          <DateInput label="记录开始日期" value={form.start_date}
+            onChange={(value) => setForm((current) => current && { ...current, start_date: value })} />
+          <DateInput label="记录结束日期" value={form.end_date} min={form.start_date}
+            onChange={(value) => setForm((current) => current && { ...current, end_date: value })} />
           <FormControlLabel label="星标" control={<Checkbox checked={form.starred} onChange={(e) => setForm({ ...form, starred: e.target.checked })} />} />
         </div>
         <Accordion disableGutters elevation={0} square className={styles.associations}>
@@ -130,5 +142,5 @@ export function DiaryEditor({ trip, stays, diaryId, today }: { trip: Trip; stays
         blocker.proceed()
       }}>放弃修改并离开</Button>}<Button variant="contained" onClick={() => blocker.reset()}>继续编辑</Button></footer>
     </MaterialDialog>}
-  </>
+  </div>
 }

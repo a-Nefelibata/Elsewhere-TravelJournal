@@ -22,6 +22,25 @@ export function sortStays<T extends { id: number; start_date: string; end_date: 
   return [...stays].sort((a, b) => a.start_date.localeCompare(b.start_date) || a.end_date.localeCompare(b.end_date) || a.id - b.id)
 }
 
+export function calendarWeeks<T extends { id: number; start_date: string; end_date: string }>(start: string, end: string, stays: T[]) {
+  const ordered = sortStays(stays)
+  const first = weekStart(start)
+  const count = Math.floor((Date.parse(weekStart(end)) - Date.parse(first)) / (7 * 86400000)) + 1
+  return Array.from({ length: count }, (_, index) => {
+    const week = addDays(first, index * 7)
+    const laneEnds: number[] = []
+    const bars = ordered.flatMap((stay) => {
+      const segment = weekSegment(stay.start_date, stay.end_date, week)
+      if (!segment) return []
+      let lane = laneEnds.findIndex((last) => last < segment.start)
+      if (lane === -1) lane = laneEnds.length
+      laneEnds[lane] = segment.start + segment.span - 1
+      return [{ stay, segment, lane }]
+    })
+    return { week, bars, lanes: laneEnds.length }
+  })
+}
+
 export const SWIPE_WIDTH = 152
 export function swipeOffset(initial: number, dx: number, dy: number): number | null {
   if (Math.abs(dy) > Math.abs(dx)) return null

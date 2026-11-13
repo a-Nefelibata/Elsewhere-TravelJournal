@@ -42,3 +42,4 @@ class StayInput(DateRange):
     city_id: int = Field(gt=0)
     status: Literal['pending', 'visited'] | None = None
     include_in_footprint: bool = True
+    color: Literal['pink', 'purple', 'blue', 'yellow', 'green', 'orange'] = 'pink'

@@ -20,35 +20,6 @@ button:disabled { opacity: .6; }
 .coverField > button { justify-self: start; }
 .coverInput { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; white-space: nowrap; }
 .overviewActions { display: flex; justify-content: flex-end; margin-bottom: 18px; }
-.schedule:global(.MuiPaper-root) { border-radius: 12px; overflow: hidden; }
-.scheduleHeader { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding: 24px 24px 12px; }
-.scheduleHeader h2 { font-size: 26px; margin-bottom: 8px; }
-.scheduleHeader p, .scheduleHint { font-size: 13px; color: var(--muted); line-height: 1.8; }
-.scheduleHint { padding: 0 24px 20px; }
-.weekControls { display: flex; gap: 6px; }
-.scheduleScroll { overflow-x: auto; }
-.scheduleGrid { display: grid; grid-template-columns: 160px repeat(7, minmax(60px, 1fr)); min-width: 580px; }
-.scheduleCorner, .scheduleDate { padding: 12px 8px; background: var(--paper); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); font-size: 12px; text-align: center; }
-.scheduleCorner { text-align: left; padding-left: 20px; color: var(--muted); }
-.scheduleDate { border-left: 1px solid var(--border); display: grid; gap: 6px; }
-.scheduleDate span { color: var(--muted); }
-.scheduleDate time { font-variant-numeric: tabular-nums; }
-.outsideTrip { opacity: .6; }
-.scheduleRow { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; min-height: 100px; border-bottom: 1px solid var(--border); }
-.scheduleRow:last-child { border-bottom: 0; }
-.scheduleCity { padding: 18px 12px 18px 20px; display: grid; align-content: start; grid-template-columns: 22px minmax(0, 1fr); gap: 6px; }
-.scheduleCity > span { color: var(--pink); font-size: 12px; padding-top: 3px; font-variant-numeric: tabular-nums; }
-.scheduleCity strong { font: 20px/1.4 var(--heading-font); overflow-wrap: anywhere; }
-.scheduleCity small { grid-column: 1 / -1; color: var(--muted); font-size: 11px; line-height: 1.7; }
-.scheduleTrack { grid-column: 2 / -1; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); align-items: center; position: relative; background-image: linear-gradient(to right, var(--border) 1px, transparent 1px); background-size: calc(100% / 7) 100%; }
-.scheduleTrack .stayBar { position: relative; min-width: 0; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: 4px; min-height: 42px; margin: 0 4px; padding: 8px 12px; border: 1px solid var(--green-strong); border-radius: 6px; background: #dce5d6; color: var(--green-strong); text-align: left; font-size: 14px; }
-.stayBar:hover { box-shadow: 0 0 0 2px var(--green); }
-.barName { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.scheduleTrack .quietBar { background: #eee7dd; border-color: #c6b8a7; color: var(--muted); }
-.scheduleTrack .continuedBefore { border-left-style: dashed; border-top-left-radius: 0; border-bottom-left-radius: 0; }
-.scheduleTrack .continuedAfter { border-right-style: dashed; border-top-right-radius: 0; border-bottom-right-radius: 0; }
-.scheduleBlank { grid-column: 1 / -1; padding: 44px 24px; color: var(--muted); font-size: 14px; }
-.stayDetails { display: grid; gap: 12px; }
 .tripCard p { font-size: 14px; line-height: 1.6; margin: 6px; color: var(--muted); }
 .tripCard .memory { color: var(--text); padding-top: 10px; border-top: 1px solid var(--border); }
 .empty, .timeline, .map { padding: 24px; border: 1px solid var(--border); border-radius: 12px; background: var(--card); }
@@ -116,13 +87,6 @@ button:disabled { opacity: .6; }
   .swipeActions { position: absolute; inset: 0 0 0 auto; display: flex; width: 152px; }
   .swipeActions button { width: 76px; border-radius: 0; }
   .overviewActions { justify-content: flex-start; }
-  .scheduleHeader { padding: 20px 16px 12px; }
-  .scheduleHint { padding: 0 16px 16px; }
-  .scheduleGrid { grid-template-columns: 115px repeat(7, minmax(48px, 1fr)); min-width: 451px; }
-  .scheduleCity { padding-left: 12px; grid-template-columns: 18px minmax(0, 1fr); }
-  .scheduleCity strong { font-size: 18px; }
-  .scheduleCorner { padding-left: 12px; }
-  .scheduleTrack .stayBar { padding: 8px 6px; margin: 0 3px; font-size: 12px; }
   .pageHeader { flex-wrap: wrap; align-items: flex-start; }
   .pageHeader h1 { font-size: 34px; }
   .tripGrid { grid-template-columns: 1fr; }
