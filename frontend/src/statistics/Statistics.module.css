@@ -22,41 +22,24 @@
 .full { grid-column: 1 / -1; }
 .alertActions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
 
-.distribution { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
-.distribution > svg { height: auto; width: 180px; flex: 1; min-width: 140px; max-width: 240px; color: var(--text); }
-.total { font: 32px var(--heading-font); fill: var(--green-strong); }
-.legend { flex: 1; min-width: 145px; display: grid; gap: 7px; }
-.legend button { justify-content: flex-start; gap: 8px; font-size: 12px; }
-.legend i { width: 10px; height: 10px; border-radius: 50%; }
-.legendCount { margin-left: auto; }
+.distribution { display: flex; justify-content: center; align-items: center; gap: 16px; }
+.pie { position: relative; min-width: 0; flex: 0 1 250px; }
+.pieCenter { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; pointer-events: none; }
+.pieCenter strong { font: 30px var(--heading-font); color: var(--green-strong); }
+.pieCenter span { font-size: 11px; color: var(--muted); margin-top: 4px; }
+.legend { flex-shrink: 0; display: grid; gap: 10px; font-size: 12px; color: var(--muted); }
+.legend > div { display: flex; align-items: center; gap: 7px; }
+.legend i { width: 8px; height: 8px; border-radius: 50%; }
 
 .range { display: flex; gap: 10px; align-items: end; flex-wrap: wrap; }
-.range :global(.MuiTextField-root) { width: min(100%, 160px); }
-.lineScroll { overflow-x: auto; }
-.lineScroll > svg { height: auto; width: 100%; min-width: 430px; display: block; }
-.distribution > svg [role=button], .lineScroll > svg [role=button] { cursor: pointer; }
-.distribution > svg [role=button]:focus, .lineScroll > svg [role=button]:focus { outline: 2px solid var(--green-strong); }
-.months {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(110px, 100%), 1fr));
-  gap: 7px;
-  max-height: 260px;
-  overflow: auto;
-}
-.months button { display: grid; justify-content: start; gap: 5px; text-align: left; }
-
-.links { display: flex; gap: 10px; flex-wrap: wrap; }
-.links a {
-  min-width: 0;
-  max-width: 100%;
-  overflow-wrap: anywhere;
-  background: var(--paper);
-  padding: 12px;
-  border: 1px solid var(--border);
-  border-radius: 7px;
-  font-size: 14px;
-}
-.links small { display: block; font-size: 11px; color: var(--muted); margin-top: 6px; }
+.range :global(.MuiPickersTextField-root) { width: min(100%, 180px); min-width: 0; }
+.continentModal { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: min(380px, calc(100% - 40px)); max-height: min(440px, calc(100dvh - 64px)); padding: 22px; display: flex; flex-direction: column; outline: none; }
+.continentModal h2 { font: 25px var(--heading-font); margin: 0 0 18px; }
+.tripLinks { display: grid; gap: 10px; overflow-y: auto; min-height: 0; padding: 3px; }
+.tripLinks a { justify-content: flex-start; text-align: left; overflow-wrap: anywhere; }
+.tripLinks small { display: block; color: var(--muted); font-size: 11px; margin-top: 5px; }
+.monthTooltip { padding: 12px 16px; max-width: min(340px, calc(100vw - 24px)); font-size: 12px; }
+.tooltipCities { margin-top: 8px; max-height: min(280px, 45dvh); overflow-y: auto; color: var(--muted); line-height: 1.9; overflow-wrap: anywhere; }
 .empty { padding: 24px 0; color: var(--muted); font-size: 14px; line-height: 1.9; }
 .metric :global(.MuiToggleButton-root.Mui-selected) {
   background: var(--green-strong);
@@ -89,5 +72,7 @@
 }
 @media (max-width: 420px) {
   .range { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: start; }
-  .range :global(.MuiTextField-root) { width: 100%; }
+  .range :global(.MuiPickersTextField-root) { width: 100%; }
+  .distribution { gap: 8px; }
+  .legend { font-size: 11px; }
 }
