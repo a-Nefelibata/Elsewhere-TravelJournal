@@ -2,8 +2,8 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { rankingPayload, rankingSnapshot, moveItem } from './rules.ts'
 
-test('empty rankings are allowed and payload preserves old ineligible items and reasons', () => {
-  assert.deepEqual(rankingPayload({ name: '  回忆  ', items: [] }), { name: '回忆', items: [] })
+test('rankings require a city and preserve old ineligible items and reasons', () => {
+  assert.throws(() => rankingPayload({ name: '回忆', items: [] }), /至少/)
   assert.throws(() => rankingPayload({ name: '  ', items: [] }), /名称/)
   const draft = { name: '城市', items: [{ city_id: 7, reason: '旧理由', eligible: false }] }
   assert.deepEqual(rankingPayload(draft), { name: '城市', items: [{ city_id: 7, reason: '旧理由' }] })

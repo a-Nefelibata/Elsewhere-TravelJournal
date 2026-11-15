@@ -18,22 +18,25 @@ def visited(client, count=2):
     return journey, places, visits
 
 
-def test_empty_rankings_pagination_and_crud(client):
+def test_rankings_minimum_city_pagination_and_crud(client):
     assert client.get('/api/rankings').json() == {'items': [], 'total': 0, 'offset': 0, 'limit': 30}
-    first = create(client)
+    assert create(client).status_code == 422
+    _, places, _ = visited(client, 1)
+    first = create(client, places)
     assert first.status_code == 201
     first = first.json()
-    assert first['name'] == '喜欢的城市' and first['items'] == [] and first['created_at']
-    second = create(client, name='新榜').json()
+    assert first['name'] == '喜欢的城市' and len(first['items']) == 1 and first['updated_at']
+    assert 'created_at' not in first
+    second = create(client, places, name='新榜').json()
     page = client.get('/api/rankings?limit=1').json()
     assert page['total'] == 2 and page['items'][0]['id'] == second['id']
-    assert page['items'][0]['item_count'] == 0 and page['items'][0]['preview'] == []
+    assert page['items'][0]['item_count'] == 1 and len(page['items'][0]['preview']) == 1
     assert client.get('/api/rankings?offset=1&limit=1').json()['items'][0]['id'] == first['id']
     assert client.get('/api/rankings?offset=2').json()['items'] == []
     for query in ('limit=0', 'limit=101', 'offset=-1'):
         assert client.get(f'/api/rankings?{query}').status_code == 422
     for method in ('get', 'put', 'delete'):
-        kwargs = {'json': {'name': '不存在', 'items': []}} if method == 'put' else {}
+        kwargs = {'json': {'name': '不存在', 'items': [{'city_id': places[0]['id']}]}} if method == 'put' else {}
         assert getattr(client, method)('/api/rankings/99999999', **kwargs).status_code == 404
 
 
@@ -98,7 +101,7 @@ def test_invalid_existing_items_survive_reorder_but_readdition_is_rejected(clien
     {'name': '   ', 'items': []}, {'name': 'x' * 201, 'items': []},
     {'name': '名称', 'items': [{'city_id': 1, 'reason': 'x' * 2001}]},
     {'name': '名称', 'items': [{'city_id': i + 1} for i in range(501)]},
-    {'name': '名称', 'items': [{'city_id': 0}]},
+    {'name': '名称', 'items': [{'city_id': 0}]}, {'name': '名称', 'items': []},
 ])
 def test_input_bounds(client, payload):
     assert client.post('/api/rankings', json=payload).status_code == 422
@@ -144,3 +147,40 @@ def test_delete_only_cascades_ranking_items(client):
         assert session.scalar(text('SELECT count(*) FROM ranking_items WHERE ranking_id=:id'), {'id': first['id']}) == 0
     finally:
         sessions.close()
+
+
+def test_item_only_update_refreshes_timestamp(client):
+    from datetime import datetime
+    from app.routes import get_session
+    _, places, _ = visited(client, 1)
+    ranking = create(client, places).json()
+    sessions = client.app.dependency_overrides[get_session]()
+    session = next(sessions)
+    try:
+        session.execute(text("UPDATE rankings SET updated_at='2000-01-01' WHERE id=:id"), {'id': ranking['id']})
+        session.commit()
+    finally:
+        sessions.close()
+    updated = client.put(f"/api/rankings/{ranking['id']}", json={'name': ranking['name'], 'items': [{'city_id': places[0]['id'], 'reason': '新理由'}]}).json()
+    assert datetime.fromisoformat(updated['updated_at']).year > 2000
+    assert 'created_at' not in updated
+
+
+def test_rankings_sort_by_latest_update_then_id(client):
+    from app.routes import get_session
+    _, places, _ = visited(client, 1)
+    first, second = create(client, places).json(), create(client, places).json()
+    sessions = client.app.dependency_overrides[get_session]()
+    session = next(sessions)
+    try:
+        session.execute(text("UPDATE rankings SET updated_at='2000-01-01'"))
+        session.commit()
+    finally:
+        sessions.close()
+    assert [r['id'] for r in client.get('/api/rankings').json()['items']] == [second['id'], first['id']]
+    response = client.put(f"/api/rankings/{first['id']}", json={'name': first['name'], 'items': [{'city_id': places[0]['id'], 'reason': '最近更新'}]})
+    assert response.status_code == 200
+    page = client.get('/api/rankings?limit=1').json()
+    assert page['items'][0]['id'] == first['id']
+    assert page['items'][0]['updated_at']
+    assert client.get('/api/rankings?offset=1&limit=1').json()['items'][0]['id'] == second['id']

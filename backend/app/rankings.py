@@ -22,7 +22,7 @@ class RankingItemInput(Input):
 
 class RankingInput(Input):
     name: str = Field(min_length=1, max_length=200)
-    items: list[RankingItemInput] = Field(max_length=500)
+    items: list[RankingItemInput] = Field(min_length=1, max_length=500)
 
     @model_validator(mode='after')
     def unique_cities(self):
@@ -48,7 +48,7 @@ def ranking_outputs(session: Session, records):
                 'city_id': item.city_id, 'reason': item.reason, 'position': item.position,
                 'eligible': eligible, 'city': city_output(city, country),
             })
-    return [{field: getattr(record, field) for field in ('id', 'name', 'created_at')} | {
+    return [{field: getattr(record, field) for field in ('id', 'name', 'updated_at')} | {
         'items': items[record.id],
     } for record in records]
 
@@ -61,6 +61,7 @@ def save_items(session: Session, ranking: Ranking, payload: RankingInput):
         if eligible_ids != new_ids:
             raise HTTPException(422, '只能新增当前计入足迹的已到访城市')
     ranking.name = payload.name
+    ranking.updated_at = func.now()
     # Delete before inserting to avoid unique-position conflicts during swaps.
     # Both operations and the name change commit in the same transaction.
     session.execute(delete(RankingItem).where(RankingItem.ranking_id == ranking.id))
@@ -74,7 +75,7 @@ def save_items(session: Session, ranking: Ranking, payload: RankingInput):
 def rankings(offset: int = Query(0, ge=0), limit: int = Query(30, ge=1, le=100),
              session: Session = Depends(get_session)):
     total = session.scalar(select(func.count()).select_from(Ranking))
-    records = session.scalars(select(Ranking).order_by(Ranking.created_at.desc(), Ranking.id.desc())
+    records = session.scalars(select(Ranking).order_by(Ranking.updated_at.desc(), Ranking.id.desc())
                               .offset(offset).limit(limit)).all()
     outputs = ranking_outputs(session, records)
     return page([record | {'item_count': len(record['items']), 'preview': record['items'][:3]}

@@ -48,6 +48,7 @@ def main():
                 connection.execute(text("""
                     INSERT INTO ranking_items (ranking_id,city_id,reason,position) VALUES (:ranking,:city,'保留理由',1)
                 """), {'ranking': ranking_id, 'city': taiwan_city_id})
+                ranking_created_at = connection.execute(text('SELECT created_at FROM rankings WHERE id=:id'), {'id': ranking_id}).scalar_one()
                 command.upgrade(config, 'head')
                 assert connection.execute(text('SELECT color FROM stays WHERE id=:id'), {'id': stay_id}).scalar_one() == 'pink'
                 assert tuple(connection.execute(text('SELECT country_code,region,source_id FROM cities WHERE id=:id'), {'id': taiwan_city_id}).one()) == ('CN', '台湾', 'geonames:1668341')
@@ -57,6 +58,8 @@ def main():
                 existing_trip = connection.execute(text('SELECT name,memory,cover_media_id FROM trips WHERE id=:id'), {'id': existing_trip_id}).one()
                 assert tuple(existing_trip) == ('迁移保留测试', '已有旅程', None)
                 assert set(inspect(connection).get_table_names()) == {'countries', 'cities', 'trips', 'stays', 'diaries', 'diary_stays', 'media', 'rankings', 'ranking_items', 'alembic_version'}
+                assert connection.execute(text('SELECT updated_at FROM rankings WHERE id=:id'), {'id': ranking_id}).scalar_one() == ranking_created_at
+                assert 'created_at' not in {column['name'] for column in inspect(connection).get_columns('rankings')}
                 command.check(config)
                 command.downgrade(config, '0002')
                 assert connection.execute(text('SELECT memory FROM trips WHERE id=:id'), {'id': existing_trip_id}).scalar_one() == '已有旅程'

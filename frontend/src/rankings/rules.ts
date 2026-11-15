@@ -3,6 +3,7 @@ type Input = { name: string; items: { city_id: number; reason: string }[] }
 export function rankingPayload(input: Input) {
   const name = input.name.trim()
   if (!name) throw new Error('请填写榜单名称。')
+  if (!input.items.length) throw new Error('请至少选择一座城市。')
   return { name, items: input.items.map(({ city_id, reason }) => ({ city_id, reason })) }
 }
 
