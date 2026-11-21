@@ -40,9 +40,10 @@ export function HomePage() {
   const countrySelection: Selection | null = selectedCountry ? { kind: 'country', id: selectedCountry } : null
   const close = () => setParams({})
   return <>
+    <header className={styles.atlasHeader}><h1>我的足迹</h1>
     <section className={styles.summary} aria-label="旅行足迹摘要">
       <div><strong>{data?.summary.country_count ?? '—'}</strong><span>去过的国家／地区</span></div><div><strong>{data?.summary.city_count ?? '—'}</strong><span>到访城市</span></div><div><strong>{data?.summary.trip_count ?? '—'}</strong><span>段旅程</span></div>
-    </section>
+    </section></header>
     {error && <Alert severity="error" sx={{ mb: 2 }}>
       足迹读取失败：{error}
       <div><Button color="error" onClick={() => setRetry((value) => value + 1)}>重新读取足迹</Button></div>
@@ -64,7 +65,7 @@ export function HomePage() {
         : trips === null ? <p role="status">正在翻看最近旅程…</p>
         : trips.length ? <div className={styles.recentGrid}>{trips.map((trip) => <Card className={styles.recentCard} variant="outlined" key={trip.id}>
           <CardActionArea component={Link} className={styles.recentLink} to={`/trips/${trip.id}`}>
-            {trip.cover_url && <img src={trip.cover_url} alt={`${trip.name}的封面`} />}
+            <img src={trip.cover_url || '/art/v3/sealed-envelope.webp'} alt="" />
             <h3>{trip.name}</h3><p>{dateRange(trip.start_date, trip.end_date)}</p>
             <p>{trip.city_names.join(' · ') || '尚未添加路线'}</p>
             {trip.memory && <p className={styles.tripMemory}>{trip.memory}</p>}

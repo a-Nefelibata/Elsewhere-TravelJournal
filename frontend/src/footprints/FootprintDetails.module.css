@@ -1,0 +1,36 @@
+.mapModal:global(.MuiModal-root) { position:absolute; inset:0; padding:clamp(9px,1.3vw,22px); display:flex; align-items:flex-start; justify-content:flex-end; container-type:size; }
+.mapModal .mapBackdrop { position:absolute; background:rgb(64 53 27 / 5%); }
+.detailPanel:global(.MuiPaper-root) { width:min(100%,clamp(330px,33%,510px)); border:0; outline:0; background:none; box-shadow:none; filter:drop-shadow(2px 6px 5px #51402559); font-family:var(--heading-font); color:#473523; }
+.upperRoll,.lowerRoll { position:relative; z-index:1; width:100%; background:center/100% 100% no-repeat; pointer-events:none; }
+.upperRoll { aspect-ratio:13.5; background-image:url('/art/v3/letter/upper.webp'); }
+.lowerRoll { aspect-ratio:10; margin-top:-3px; background-image:url('/art/v3/letter/lower.webp'); }
+.lowerRoll::before { content:''; position:absolute; inset:6% auto 5% 5%; aspect-ratio:1.4; background:url('/art/v3/letter/rose.webp') center/contain no-repeat; transform:rotate(-12deg); opacity:0; transition:opacity 170ms; }
+.scrollClosing .lowerRoll::before { opacity:1; transition-delay:100ms; }
+.scrollReveal { display:grid; grid-template-rows:1fr; margin-top:-5px; transition:grid-template-rows 420ms cubic-bezier(.22,.65,.3,1); }
+.scrollClosing .scrollReveal { grid-template-rows:0fr; transition-duration:280ms; }
+@starting-style { .scrollReveal { grid-template-rows:0fr; } .lowerRoll::before { opacity:1; } }
+.scrollInner { min-height:0; overflow:hidden; }
+.sheet { position:relative; margin-inline:1.4%; padding:10px 5.8% 14px; background:url('/art/v3/letter/stationery.webp') center / 100% 100% no-repeat; }
+.sheet::before,.sheet::after { content:''; pointer-events:none; position:absolute; width:13%; aspect-ratio:1.35; background:url('/art/v3/letter/rose.webp') center/contain no-repeat; }
+.sheet::before { top:4px; left:1.4%; transform:rotate(-14deg); }
+.sheet::after { bottom:0; right:1.4%; transform:rotate(164deg); }
+.scroller { position:relative; max-height:calc(100cqh - clamp(330px,33cqw,510px) * .175 - 24px); overflow:auto; overscroll-behavior:contain; scrollbar-width:thin; scrollbar-color:#bea67b transparent; }
+.sheet .close { position:absolute; z-index:2; top:6px; right:5%; width:32px; height:32px; color:#8d6833; background:#f8edd8; }
+.detailHeader { padding:4px 32px 10px 12%; }
+.detailHeader p { color:#45553a; letter-spacing:.12em; font-weight:600; }
+.detailHeader h2 { font-size:clamp(23px,2vw,34px); color:#30493b; overflow-wrap:anywhere; }
+.detailHeader em { font:italic .55em Georgia,serif; text-transform:uppercase; }
+.detailCounts { display:flex; justify-content:space-around; border-top:1px solid #b99a60; padding-top:10px; text-align:center; }
+.detailCounts span { flex:1; font-size:13px; }
+.detailCounts span + span { border-left:1px solid #c4a770; }
+.detailCounts strong { display:block; font:26px/1.1 Georgia,serif; color:#89672f; }
+.detailContent h3 { display:flex; align-items:center; gap:8px; margin:12px 0 6px; font-size:16px; color:#30493b; }
+.detailContent h3::after { content:''; flex:1; height:1px; background:#c6ab79; }
+.relatedTrips { display:grid; gap:5px; }
+.relatedTrips .tripButton { justify-content:space-between; padding:5px 12px; text-align:left; font:600 16px var(--heading-font); border:1px solid #af9059; border-radius:7px 3px; color:#463723; text-transform:none; }
+.tripButtonText { display:grid; gap:2px; min-width:0; overflow-wrap:anywhere; }
+.tripButtonText small,.detailEmpty { font:13px/1.5 var(--heading-font); }
+.detailCities { display:flex; flex-wrap:wrap; gap:5px; padding-right:7%; }
+.detailCities :global(.MuiChip-root) { height:auto; min-height:25px; border-radius:6px 3px; border-color:#af9059; color:#50422b; font:14px var(--heading-font); }
+.detailCities :global(.MuiChip-label) { white-space:normal; overflow-wrap:anywhere; }
+@media(prefers-reduced-motion:reduce) { .scrollReveal,.lowerRoll::before { transition:none; } }

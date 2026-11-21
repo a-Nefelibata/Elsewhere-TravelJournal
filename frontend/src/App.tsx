@@ -42,7 +42,7 @@ export function App() {
     return () => { active = false; controller.abort(); window.clearTimeout(timeout) }
   }, [attempt])
 
-  return <div className={styles.layout}>
+  return <div className={`${styles.layout} ${pathname === '/' ? styles.atlas : ''}`}>
     <a className={styles.skip} href="#main">跳到正文</a>
     <aside className={styles.sidebar}>
       <NavLink to="/" className={styles.brand} aria-label="Elsewhere 时空旅迹首页">
@@ -59,7 +59,7 @@ export function App() {
     </aside>
 
     <main className={styles.main} id="main" tabIndex={-1}>
-      {!isTripPage && !pathname.startsWith('/rankings') && <header className={styles.header}>
+      {pathname !== '/' && !isTripPage && !pathname.startsWith('/rankings') && <header className={styles.header}>
         <div><h1>{page?.title ?? '页面未找到'}</h1><p>{page?.subtitle ?? '从导航返回你的旅行日志。'}</p></div>
       </header>}
 
