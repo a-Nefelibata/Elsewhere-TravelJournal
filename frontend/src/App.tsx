@@ -42,11 +42,10 @@ export function App() {
     return () => { active = false; controller.abort(); window.clearTimeout(timeout) }
   }, [attempt])
 
-  return <div className={`${styles.layout} ${pathname === '/' ? styles.atlas : ''}`}>
+  return <div className={styles.layout}>
     <a className={styles.skip} href="#main">跳到正文</a>
     <aside className={styles.sidebar}>
       <NavLink to="/" className={styles.brand} aria-label="Elsewhere 时空旅迹首页">
-        <ExploreOutlinedIcon className={styles.brandIcon} />
         <span>Elsewhere</span>
         <span>时空旅迹</span>
       </NavLink>
@@ -55,10 +54,9 @@ export function App() {
           <Icon /><span>{label}</span>
         </ListItemButton>)}
       </nav>
-      <p className={styles.sidebarNote}>私人的旅行收藏</p>
     </aside>
 
-    <main className={styles.main} id="main" tabIndex={-1}>
+    <main className={pathname === '/' ? `${styles.main} ${styles.atlasPage}` : styles.main} id="main" tabIndex={-1}>
       {pathname !== '/' && !isTripPage && !pathname.startsWith('/rankings') && <header className={styles.header}>
         <div><h1>{page?.title ?? '页面未找到'}</h1><p>{page?.subtitle ?? '从导航返回你的旅行日志。'}</p></div>
       </header>}
