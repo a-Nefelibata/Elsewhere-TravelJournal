@@ -1,10 +1,10 @@
 # 旅行日志
 
-单人本机使用的旅行日志，React 前端、FastAPI 后端、PostgreSQL 持久化。需求与首页参考见 [第一版交接说明](docs/TRAVEL_JOURNAL_V1_HANDOFF.md)。
+单人本机使用的旅行日志，React 前端、FastAPI 后端、PostgreSQL 持久化。新接手项目请先读 [应用与 UI 美化交接指南](docs/UI_HANDOFF.md)。最初的功能需求见 [第一版交接说明](docs/TRAVEL_JOURNAL_V1_HANDOFF.md)。
 
 ## 当前进度
 
-第6阶段已实现并完成本机验收，等待用户验收：六阶段功能包含旅程、图文日记、足迹地图、统计和榜单；本轮补齐窄屏边界换行、卡片键盘操作、对话框焦点恢复与配套备份恢复工具。个人数据库不会加入虚构旅行记录。物理手机设备行为尚未在本轮新增验收。
+截至 2026-11-23，旅程与停留、图文日记、足迹地图、旅行统计、自定义榜单的功能和交互均已实现，当前处于逐页视觉美化阶段。足迹地图首页已按 v3 航海图册设计完成并验收，包括分层地图、足迹详情信笺卷轴和最近旅程卡片。桌面侧栏与手机底部导航已在所有页面统一。可对照 [首页设计定稿](docs/assets/updated-design-homepage.png) 和 [交接指南中的实拍](docs/UI_HANDOFF.md)。
 
 ## 本机环境
 
@@ -144,7 +144,9 @@ API 列表返回 `items / total / offset / limit`；旅程列表分页，城市�
 
 ## 下一阶段
 
-开发分支约定（用户于 2026-10-18 确认）：第 3 步验收后提交并合并至本地 main；后续第 4、5、6 步直接在 main 开发，除非用户明确要求切换新分支。各阶段仍等待用户明确开工指令。
+继续美化其余页面：旅行统计沿用航海图册风格，我的旅程与日记采用花园手稿风格，我的榜单采用星象秘典风格。下一页的顺序尚未指定。选定页面后，先讨论布局、插画和动效，由用户决定是直接修改实现，还是先生成效果图等确认后再对照实现。页面入口、已确认的细节和验收方法见 [UI 美化交接指南](docs/UI_HANDOFF.md)。
+
+## 功能阶段验收与维护记录
 
 第 4 阶段验收见 [docs/STEP_4_VERIFICATION.md](docs/STEP_4_VERIFICATION.md)。本阶段无需新增依赖或数据库迁移。足迹仅使用已到访且计入足迹的停留；国家/城市停留天数取包含首尾的日期并集，旅程数包含全部旅程。主页支持 `?country=JP` 或 `?city=123` 直达详情。地图未包含的小地区仍可经城市点或文字列表访问。
 
@@ -158,4 +160,4 @@ API 列表返回 `items / total / offset / limit`；旅程列表分页，城市�
 
 配套备份恢复操作见[docs/BACKUP_RESTORE.md](docs/BACKUP_RESTORE.md)。保留PostgreSQL原卷；停写后使用`backend/scripts/backup.py create --writes-stopped`备份数据库与原图，`verify`核对hash，`restore`仅创建新的专属数据库和新上传目录，拒绝覆盖个人库。默认`backups/`已被Git忽略，`.env`需另行安全保管；本轮只做隔离恢复演练，没有代替用户创建个人真实备份。
 
-第2阶段验收见[docs/STEP_2_VERIFICATION.md](docs/STEP_2_VERIFICATION.md)，截图位于`docs/assets/step-2-*.jpg`。
+第2阶段验收见[docs/STEP_2_VERIFICATION.md](docs/STEP_2_VERIFICATION.md)。

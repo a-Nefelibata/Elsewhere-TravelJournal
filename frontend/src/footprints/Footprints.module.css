@@ -1,5 +1,5 @@
 .summary { display:flex; align-items:center; flex-wrap:wrap; justify-content:flex-end; }
-.summary > div { display:grid; align-items:baseline; text-align:center; border-right:1px solid #bba47788; }
+.summary > div { display:grid; align-items:baseline; text-align:center; border-right:2px solid #bba47788; }
 .summary > div:last-child { border:0; }
 .summary span { font-family:var(--heading-font); }
 .mapLayout { position:relative; isolation:isolate; border-radius:5px; }
