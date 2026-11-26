@@ -67,13 +67,13 @@ export function App() {
         <p>{pathname === '/trips' ? '下一阶段将开放旅程、城市与停留记录。' : page ? '先把旅行记录下来，再慢慢整理与回看。' : '请使用主导航选择页面。'}</p>
       </Paper>}
 
-      <Paper component="section" variant="outlined" className={`${styles.connection} ${connection.status === 'error' ? styles.connectionError : ''}`} aria-label="服务连接状态" aria-live="polite" role={connection.status === 'error' ? 'alert' : 'status'}>
+      {connection.status === 'error' && <Paper component="section" variant="outlined" className={`${styles.connection} ${styles.connectionError}`} aria-label="服务连接状态" role="alert">
         <span className={styles.statusDot} />
-        <div><strong>{connection.status === 'connected' ? '服务连接正常' : connection.status === 'loading' ? '正在检查服务连接…' : '服务暂时不可用'}</strong>
-          <p>{connection.status === 'connected' ? 'PostgreSQL 已连接' : connection.status === 'error' ? connection.message : '正在连接你的旅行日志'}</p>
+        <div><strong>服务暂时不可用</strong>
+          <p>{connection.message}</p>
         </div>
-        <Button variant="outlined" className={styles.retryButton} disabled={connection.status === 'loading'} onClick={() => setAttempt((value) => value + 1)}>{connection.status === 'error' ? '重试' : '重新检查'}</Button>
-      </Paper>
+        <Button variant="outlined" className={styles.retryButton} onClick={() => setAttempt((value) => value + 1)}>重试</Button>
+      </Paper>}
     </main>
   </div>
 }
