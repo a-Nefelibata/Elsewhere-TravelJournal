@@ -40,12 +40,10 @@
 .loading { color: var(--muted); font-size: 13px; margin-bottom: 12px; }
 @keyframes labelAppear { from { opacity: 0; transform: translateY(4px) rotate(-1deg); } to { opacity: 1; transform: none; } }
 .mapTooltip.labelLeaving { animation: none; opacity: 0; transition: opacity 150ms; }
-.atlasHeader { min-height:7vw; padding:1vw 2.6vw 1.4vw; display:flex; align-items:center; justify-content:space-between; gap:20px; background:url('/art/v3/rule.webp') center bottom / 100% 1.4vw no-repeat; }
-.atlasHeader h1 { font:700 clamp(34px,3.4vw,62px)/1.15 var(--heading-font); color:#30493b; }
-.atlasHeader .summary { margin:0; }
-.atlasHeader .summary > div { padding:0 1.9vw; gap:0; }
-.atlasHeader .summary strong { font:normal clamp(30px,3vw,52px)/1 Georgia,serif; color:#595c3d; }
-.atlasHeader .summary span { color:#4e402c; font-size:clamp(13px,1.15vw,20px); }
+header .summary { margin:0; }
+header .summary > div { padding:0 1.9vw; gap:0; }
+header .summary strong { font:normal clamp(30px,3vw,52px)/1 Georgia,serif; color:#595c3d; }
+header .summary span { color:#4e402c; font-size:clamp(13px,1.15vw,20px); }
 .worldMap::after { content:''; position:absolute; inset:0; z-index:1; background:url('/art/v3/chart-ornaments.webp') center / 100% 100% no-repeat; pointer-events:none; }
 .mapHeading { position:absolute; top:10%; right:2.7%; z-index:2; min-height:0; margin:0; }
 .mapControls { flex-direction:column; gap:0; border-radius:5px; overflow:hidden; box-shadow:0 2px 5px #56482c33; }
@@ -63,7 +61,6 @@
 .recentCard p { font:clamp(14px,1.05vw,18px)/1.45 var(--heading-font); color:#53432f; margin:2px 9px; }
 .recentCard:global(.MuiCard-root):hover,.recentCard:focus-within { transform:translateY(-3px); box-shadow:0 5px 11px #60472626; }
 @media(max-width:850px) {
- .atlasHeader { flex-wrap:wrap; padding:16px 12px; gap:12px; }
  .worldMap { min-height:235px; }
  .mapLegend { font-size:11px; bottom:5%; }
 }
@@ -73,9 +70,8 @@
  .summary > div { border:0; }
  .mapTooltip:global(.MuiPaper-root) { display:none; }
  .recentGrid { grid-template-columns:1fr; }
- .atlasHeader { display:grid; }
- .atlasHeader .summary > div { padding:0 16px; }
- .atlasHeader .summary > div:first-child { padding-left:0; }
+ header .summary > div { padding:0 16px; }
+ header .summary > div:first-child { padding-left:0; }
  .worldMap { min-height:220px; }
  .worldMap > svg { inset:9% 1%; width:98%; height:80%; }
  .mapControls :global(.MuiIconButton-root) { width:30px; height:30px; }

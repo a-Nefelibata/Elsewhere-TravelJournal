@@ -59,8 +59,8 @@
   .connection .retryButton { flex-shrink: 0; padding-inline: 8px; }
 }
 
-.main.atlasPage { min-height: 100dvh; max-width: none; padding: 0 1vw 30px .35vw; background: #f6e8d3 url('/art/v3/paper.webp'); background-position-x: calc(0px - var(--rail)); color: #3c291b; font-synthesis: weight; }
-.atlasPage .connection:global(.MuiPaper-root) { background: transparent; border: 0; border-top: 1px solid #b89969; font-size: 12px; }
+.main.paperPage { min-height: 100dvh; max-width: none; padding: 0 1vw 30px .35vw; background: #f6e8d3 url('/art/v3/paper.webp'); background-position-x: calc(0px - var(--rail)); color: #3c291b; font-synthesis: weight; }
+.paperPage .connection:global(.MuiPaper-root) { background: transparent; border: 0; border-top: 1px solid #b89969; font-size: 12px; }
 @media (max-width: 640px) {
-  .main.atlasPage { padding: 0 12px 100px; background-position-x: 0; }
+  .main.paperPage { padding: 0 12px 100px; background-position-x: 0; }
 }

@@ -1,27 +1,15 @@
-.pageHeader { display: flex; align-items: center; justify-content: space-between; gap: 20px; margin-bottom: 24px; }
+﻿.pageHeader { display: flex; align-items: center; justify-content: space-between; gap: 20px; margin-bottom: 24px; }
 .pageHeader h1 { font-size: clamp(30px, 4vw, 48px); overflow-wrap: anywhere; line-height: 1.3; }
 .pageHeader p { color: var(--muted); margin-top: 10px; line-height: 1.6; }
 .pageHeader > div:first-child { min-width: 0; }
 .primary, .actions button, .mapControls button, .dialog button { min-height: 40px; padding: 9px 14px; border: 1px solid var(--border); border-radius: 8px; background: var(--card); color: var(--text); }
 .primary, .dialog .primary { background: var(--green-strong); color: var(--card); border-color: var(--green-strong); white-space: nowrap; }
 button:disabled { opacity: .6; }
-.tripGrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
-.tripCard:global(.MuiCard-root) { position: relative; height: 100%; color: var(--text); background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 12px 12px 50px; overflow-wrap: anywhere; }
-.tripCard:hover { border-color: var(--green); }
-.cover { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 7px; margin-bottom: 18px; }
-.tripCard h2 { font-size: 23px; margin: 0 6px 12px; }
-.tripCard .cardLink { display: block; padding-top: 10px; color: inherit; text-decoration: none; border-radius: 7px; }
-.tripCard .cardLink:has(.cover) { padding-top: 0; }
-.cardShell { position: relative; min-width: 0; }
-.desktopActions { position: absolute; right: 12px; bottom: 8px; }
-.swipeActions, .swipeHint { display: none; }
 .coverField { display: grid; gap: 12px; }
 .coverPreview { width: 100%; max-height: 220px; object-fit: cover; border-radius: 8px; }
 .coverField > button { justify-self: start; }
 .coverInput { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; white-space: nowrap; }
 .overviewActions { display: flex; justify-content: flex-end; margin-bottom: 18px; }
-.tripCard p { font-size: 14px; line-height: 1.6; margin: 6px; color: var(--muted); }
-.tripCard .memory { color: var(--text); padding-top: 10px; border-top: 1px solid var(--border); }
 .empty, .timeline, .map { padding: 24px; border: 1px solid var(--border); border-radius: 12px; background: var(--card); }
 .empty { text-align: center; padding: 48px 24px; }
 .empty h2 { font-size: 26px; }
@@ -77,19 +65,10 @@ button:disabled { opacity: .6; }
 .notice p { font-size: 13px; margin-top: 6px; }
 .notice ul { padding-left: 20px; margin: 10px 0; }
 .notice li button { margin-left: 8px; font-size: 13px; }
-@media (max-width: 1100px) { .tripGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 640px) {
-  .desktopActions { display: none; }
-  .tripCard:global(.MuiCard-root) { padding-bottom: 20px; touch-action: pan-y; transition: transform .18s ease; }
-  .tripCard.draggingCard { transition: none; }
-  .cardShell { overflow: hidden; border-radius: 12px; background: var(--paper); }
-  .swipeHint { display: block; font-size: 12px; color: var(--muted); margin: -8px 0 16px; }
-  .swipeActions { position: absolute; inset: 0 0 0 auto; display: flex; width: 152px; }
-  .swipeActions button { width: 76px; border-radius: 0; }
   .overviewActions { justify-content: flex-start; }
   .pageHeader { flex-wrap: wrap; align-items: flex-start; }
   .pageHeader h1 { font-size: 34px; }
-  .tripGrid { grid-template-columns: 1fr; }
   .timeline, .map { padding: 18px 14px; }
   .day { grid-template-columns: 1fr; gap: 8px; }
   .day time { padding: 0; font-weight: 600; }

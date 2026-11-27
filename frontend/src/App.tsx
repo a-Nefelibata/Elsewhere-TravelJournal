@@ -56,7 +56,7 @@ export function App() {
       </nav>
     </aside>
 
-    <main className={pathname === '/' ? `${styles.main} ${styles.atlasPage}` : styles.main} id="main" tabIndex={-1}>
+    <main className={['/', '/trips', '/trips/'].includes(pathname) ? `${styles.main} ${styles.paperPage}` : styles.main} id="main" tabIndex={-1}>
       {pathname !== '/' && !isTripPage && !pathname.startsWith('/rankings') && <header className={styles.header}>
         <div><h1>{page?.title ?? '页面未找到'}</h1><p>{page?.subtitle ?? '从导航返回你的旅行日志。'}</p></div>
       </header>}

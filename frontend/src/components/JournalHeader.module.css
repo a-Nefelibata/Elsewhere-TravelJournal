@@ -1,0 +1,8 @@
+.header { min-height:7vw; padding:1vw 2.6vw 1.4vw; display:flex; align-items:center; justify-content:space-between; gap:20px; background:url('/art/v3/rule.webp') center bottom / 100% 1.4vw no-repeat; }
+.header h1 { font:600 clamp(34px,3.4vw,62px)/1.15 var(--heading-font); color:#30493b; }
+@media (max-width:850px) {
+  .header { flex-wrap:wrap; padding:16px 12px; gap:12px; }
+}
+@media (max-width:640px) {
+  .header { display:grid; }
+}

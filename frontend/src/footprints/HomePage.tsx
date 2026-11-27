@@ -14,6 +14,7 @@ import { WorldMap } from './WorldMap'
 import { FootprintDetails } from './FootprintDetails'
 import { selectedParams, selectionFromParams } from './rules'
 import type { Footprints, Selection } from './types'
+import journal from '../components/JournalHeader.module.css'
 import styles from './Footprints.module.css'
 
 export function HomePage() {
@@ -40,7 +41,7 @@ export function HomePage() {
   const countrySelection: Selection | null = selectedCountry ? { kind: 'country', id: selectedCountry } : null
   const close = () => setParams({})
   return <>
-    <header className={styles.atlasHeader}><h1>我的足迹</h1>
+    <header className={journal.header}><h1>我的足迹</h1>
     <section className={styles.summary} aria-label="旅行足迹摘要">
       <div><strong>{data?.summary.country_count ?? '—'}</strong><span>去过的国家／地区</span></div><div><strong>{data?.summary.city_count ?? '—'}</strong><span>到访城市</span></div><div><strong>{data?.summary.trip_count ?? '—'}</strong><span>段旅程</span></div>
     </section></header>
