@@ -118,6 +118,7 @@ def content_info(body: dict) -> dict:
     texts = []
     has_nontext = False
     media_ids = set()
+    ordered_media = []
 
     def visit(node):
         nonlocal has_nontext
@@ -128,6 +129,7 @@ def content_info(body: dict) -> dict:
             has_nontext = True
             if kind == 'image':
                 media_ids.add(node['attrs']['mediaId'])
+                ordered_media.append(node['attrs']['mediaId'])
         for child in node.get('content', []):
             visit(child)
 
@@ -135,4 +137,5 @@ def content_info(body: dict) -> dict:
     plain = ' '.join(texts)
     return {'word_count': sum(unicodedata.category(char)[0] in ('L', 'N') for char in plain),
             'has_content': has_nontext or bool(plain.strip()),
-            'summary': ' '.join(plain.split())[:160], 'media_ids': media_ids}
+            'summary': ' '.join(plain.split())[:160], 'media_ids': media_ids,
+            'first_media_id': ordered_media[0] if ordered_media else None}

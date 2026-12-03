@@ -127,6 +127,22 @@ def test_media_and_nontext_content(client):
     assert client.get('/media/99999999').status_code == 404
 
 
+def test_list_cover_url_is_first_image_in_document_order(client):
+    url = endpoint(client)
+    first, second = (client.post('/api/media', files={'file': ('a.png', png(), 'image/png')}).json()['id'] for _ in range(2))
+    document = {'type': 'doc', 'content': [
+        {'type': 'paragraph', 'content': [{'type': 'text', 'text': '开头'}]},
+        {'type': 'blockquote', 'content': [{'type': 'image', 'attrs': {'mediaId': second, 'caption': ''}}]},
+        {'type': 'image', 'attrs': {'mediaId': first, 'caption': ''}},
+    ]}
+    pictured = client.post(url, json=payload(body=document, start_date='2026-03-01', end_date='2026-03-01')).json()
+    assert pictured['cover_url'] == f'/media/{second}'
+    plain = client.post(url, json=payload()).json()
+    assert plain['cover_url'] is None
+    covers = {item['id']: item['cover_url'] for item in client.get(url).json()['items']}
+    assert covers == {pictured['id']: f'/media/{second}', plain['id']: None}
+
+
 def test_supported_formats_and_rejected_gif(client):
     from PIL import Image
     for image_format, expected_type in [('JPEG', 'image/jpeg'), ('WEBP', 'image/webp'), ('GIF', None)]:

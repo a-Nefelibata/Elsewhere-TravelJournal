@@ -35,6 +35,7 @@ def diary_output(record: Diary, session: Session):
     return {field: getattr(record, field) for field in (
         'id', 'trip_id', 'title', 'start_date', 'end_date', 'body', 'starred', 'word_count', 'has_content', 'created_at', 'updated_at',
     )} | {'summary': info['summary']} | {
+        'cover_url': f"/media/{info['first_media_id']}" if info['first_media_id'] is not None else None,
         'stay_ids': list(session.scalars(select(DiaryStay.stay_id).where(DiaryStay.diary_id == record.id).order_by(DiaryStay.stay_id))),
     }
 
