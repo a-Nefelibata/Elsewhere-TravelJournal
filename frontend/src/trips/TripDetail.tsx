@@ -12,6 +12,7 @@ import { StaySchedule } from './StaySchedule'
 import { DiaryList } from '../diaries/DiaryList'
 import { dateRange } from './rules'
 import type { Stay, Trip } from './types'
+import journal from '../components/JournalHeader.module.css'
 import styles from './Trips.module.css'
 
 export function TripDetail() {
@@ -42,24 +43,33 @@ export function TripDetail() {
   </Alert>
   if (!trip) return <p role="status">正在读取旅程…</p>
   return <>
-    <Button component={Link} to="/trips" startIcon={<ArrowBackIcon />} sx={{ mb: 2 }}>我的旅程</Button>
-    <header className={styles.pageHeader}><div><h1>{trip.name}</h1><p>{dateRange(trip.start_date, trip.end_date)}</p></div></header>
-    {trip.memory && <p className={styles.tripMemory}>{trip.memory}</p>}
-    <Tabs value={tab} onChange={(_, nextTab: string) => setParams({ tab: nextTab })}
-      aria-label="旅程详情页签" sx={{ mb: 2.5, borderBottom: 1, borderColor: 'divider' }}>
-      <Tab value="overview" label="行程总览" id="trip-tab-overview" aria-controls="trip-panel-overview" sx={{ textTransform: 'none' }} />
-      <Tab value="diaries" label="日记" id="trip-tab-diaries" aria-controls="trip-panel-diaries" sx={{ textTransform: 'none' }} />
-    </Tabs>
-    <div role="tabpanel" id="trip-panel-overview" aria-labelledby="trip-tab-overview" hidden={tab !== 'overview'}>
-      {tab === 'overview' && <>
-        <div className={styles.overviewActions}><Button variant="contained" startIcon={<AddIcon />} onClick={() => setEditingStay('new')}>添加停留城市</Button></div>
-        <StaySchedule key={trip.id} trip={trip} stays={stays} onSelect={setEditingStay} />
-      </>}
+    <header className={`${journal.header} ${styles.detailHeader}`}>
+      <div className={styles.detailTitle}>
+        <Link className={styles.backLink} to={`/trips?trip=${trip.id}`}><ArrowBackIcon />返回藏书阁</Link>
+        <h1>{trip.name}</h1>
+      </div>
+      <p className={styles.detailDates}>{dateRange(trip.start_date, trip.end_date)}</p>
+    </header>
+    <div className={styles.detailBody}>
+      <div className={styles.detailMemory}>
+        <p className={styles.detailCities}>{trip.city_names.length ? trip.city_names.join(' · ') : '尚未添加路线'}</p>
+        {trip.memory && <p>{trip.memory}</p>}
+      </div>
+      <Tabs className={styles.detailTabs} value={tab} onChange={(_, nextTab: string) => setParams({ tab: nextTab })}
+        aria-label="旅程详情页签">
+        <Tab value="overview" label="行程总览" id="trip-tab-overview" aria-controls="trip-panel-overview" sx={{ textTransform: 'none' }} />
+        <Tab value="diaries" label="日记" id="trip-tab-diaries" aria-controls="trip-panel-diaries" sx={{ textTransform: 'none' }} />
+      </Tabs>
+      <div role="tabpanel" id="trip-panel-overview" aria-labelledby="trip-tab-overview" hidden={tab !== 'overview'}>
+        {tab === 'overview' && <>
+          <div className={styles.overviewActions}><Button variant="contained" startIcon={<AddIcon />} onClick={() => setEditingStay('new')}>添加停留城市</Button></div>
+          <StaySchedule key={trip.id} trip={trip} stays={stays} onSelect={setEditingStay} />
+        </>}
+      </div>
+      <div role="tabpanel" id="trip-panel-diaries" aria-labelledby="trip-tab-diaries" hidden={tab !== 'diaries'}>
+        {tab === 'diaries' && <DiaryList tripId={trip.id} />}
+      </div>
+      {editingStay && <StayForm trip={trip} stay={editingStay === 'new' ? undefined : editingStay} today={today} onClose={() => setEditingStay(null)} onSaved={refreshed} onDelete={editingStay === 'new' ? undefined : async () => { await api(`/stays/${editingStay.id}`, { method: 'DELETE' }); refreshed() }} />}
     </div>
-    <div role="tabpanel" id="trip-panel-diaries" aria-labelledby="trip-tab-diaries" hidden={tab !== 'diaries'}>
-      {tab === 'diaries' && <DiaryList tripId={trip.id} />}
-    </div>
-    {editingStay && <StayForm trip={trip} stay={editingStay === 'new' ? undefined : editingStay} today={today} onClose={() => setEditingStay(null)} onSaved={refreshed} onDelete={editingStay === 'new' ? undefined : async () => { await api(`/stays/${editingStay.id}`, { method: 'DELETE' }); refreshed() }} />}
-
   </>
 }

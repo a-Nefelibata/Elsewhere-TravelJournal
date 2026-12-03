@@ -54,22 +54,72 @@
 .stayLinks { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 16px; font-size: 12px; }
 .stayLinks :global(.MuiChip-root) { max-width: 100%; min-height: 32px; height: auto; }
 .stayLinks :global(.MuiChip-label) { padding-block: 4px; white-space: normal; overflow-wrap: anywhere; }
-.diaryList .diaryRow { display: grid; grid-template-columns: 155px minmax(0, 1fr) 24px; gap: 22px; align-items: start; padding: 22px 12px; border-bottom: 1px solid var(--border); text-decoration: none; color: var(--text); }
-.diaryRow time { font-size: 13px; color: var(--muted); line-height: 1.8; }
-.diaryRow h3 { font-size: 25px; margin-bottom: 8px; overflow-wrap: anywhere; }
-.diaryRow p { color: var(--muted); line-height: 1.8; font-size: 14px; overflow-wrap: anywhere; margin-bottom: 12px; white-space: pre-wrap; }
-.diaryRow small { color: var(--muted); font-size: 12px; }
-.diaryRow:hover h3 { color: var(--green-strong); }
 .star { color: #a76d77; vertical-align: middle; margin-left: 4px; }
-.empty:global(.MuiPaper-root) { padding: 60px 24px; text-align: center; border-style: dashed; border-radius: 10px; }
-.empty h3 { font-size: 26px; margin: 18px 0; }
-.empty p { font-size: 14px; color: var(--muted); line-height: 1.8; }
+.listHead { display: flex; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; gap: 16px; margin-bottom: 14px; }
+.listHead h2 { font: 600 26px var(--heading-font); color: #30493b; }
+.listHead p { color: var(--muted); font-size: 14px; margin-top: 6px; }
+.seal { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; border: 0; background: none; padding: 0; cursor: pointer; color: #7a4650; font: 600 18px var(--heading-font); text-decoration: none; }
+.wax { position: relative; display: grid; place-items: center; width: clamp(40px, 3.8vw, 62px); aspect-ratio: 1; color: #fbe9e2; border-radius: 0; background: url('/art/trips/wax-seal.webp') center / 100% 100% no-repeat; filter: drop-shadow(0 3px 4px #6e3f4847); transition: transform .25s ease; }
+.wax :global(.MuiSvgIcon-root) { grid-area: 1 / 1; font-size: 24px; filter: drop-shadow(0 1px 0 #5a2f3899); }
+.penIcon { opacity: 0; }
+.seal:is(:hover, :focus-visible) .addIcon { opacity: 0; }
+.seal:is(:hover, :focus-visible) .penIcon { opacity: 1; }
+.seal:hover .wax { transform: rotate(-10deg) scale(1.05); }
+.seal:active .wax { transform: scale(.93); }
+.seal:focus-visible { outline: 3px solid var(--green-strong); outline-offset: 4px; border-radius: 8px; }
+.ribbons { display: flex; gap: 6px; margin-bottom: 22px; }
+.ribbons button { border: 0; background: none; font: 600 15px var(--heading-font); color: #6f5a3e; padding: 6px 20px 10px; }
+.ribbons button[aria-pressed=true] { color: #fff4ee; background: linear-gradient(90deg, #95586a, #c98d95 50%, #95586a); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 80%, 0 100%); }
+.ribbons button:focus-visible { outline: 3px solid var(--green-strong); outline-offset: 3px; }
+.diaryList { container-type: inline-size; }
+.vine { --vine-width: 44px; --gutter: 96px; list-style: none; margin: 0; padding: 8px 0 24px var(--gutter); position: relative; max-width: 848px; display: grid; gap: 28px; }
+.vine::before { content: ''; position: absolute; left: calc((var(--gutter) - var(--vine-width)) / 2); top: 0; bottom: 0; width: var(--vine-width); background: url('/art/diaries/vine.webp') center top / 100% auto repeat-y, linear-gradient(#7d8a5c, #7d8a5c) center / 3px 100% no-repeat; -webkit-mask-image: linear-gradient(transparent, #000 24px, #000 calc(100% - 48px), transparent); mask-image: linear-gradient(transparent, #000 24px, #000 calc(100% - 48px), transparent); }
+.entry { position: relative; }
+.entry::before { content: ''; position: absolute; right: 100%; top: 44px; width: calc(var(--gutter) / 2); height: 14px; border-top: 1.5px solid #8d9867; border-radius: 60% 40% 0 0; }
+.bud { position: absolute; left: calc(var(--gutter) / -2); top: 44px; transform: translate(-50%, -50%); width: 42px; aspect-ratio: 1; background: url('/art/diaries/bud.webp') center / contain no-repeat, radial-gradient(circle, #c89fa4 0 6px, transparent 7px); z-index: 1; }
+.starred .bud { width: 54px; background-image: url('/art/v3/letter/rose.webp'); }
+.note { position: relative; display: grid; grid-template-columns: 188px minmax(0, 1fr); gap: 22px; padding: 18px 24px 18px 18px; color: var(--text); text-decoration: none; background: linear-gradient(#fffaf0, #fbf1e1); border: 1px solid #e2cfae; border-radius: 3px; box-shadow: 0 12px 22px -16px #6b4f3366; transform: rotate(-.5deg); transition: transform .25s ease, box-shadow .25s ease; }
+.entry:nth-child(even) .note { transform: rotate(.45deg); }
+.note:hover, .note:focus-visible { transform: translateY(-3px) rotate(0); box-shadow: 0 18px 28px -16px #6b4f3388; }
+.note:focus-visible { outline: 3px solid var(--green-strong); outline-offset: 4px; }
+.starred .note::after { content: ''; position: absolute; top: -4px; right: 22px; width: 14px; height: 38px; background: linear-gradient(90deg, #95586a, #c98d95 50%, #95586a); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 78%, 0 100%); }
+.photo { position: relative; align-self: start; background: #fff; padding: 6px; box-shadow: 0 3px 8px #6b4f3333; transform: rotate(1.2deg); }
+.photo img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+.photo::before { content: ''; position: absolute; top: -9px; left: 50%; width: 64px; height: 18px; transform: translateX(-50%) rotate(-4deg); background: repeating-linear-gradient(45deg, #e8c6c7d9 0 6px, #f3dcd8d9 6px 12px); clip-path: polygon(0 0, 6% 50%, 0 100%, 100% 100%, 94% 50%, 100% 0); }
+.photo.sealed { background: none; padding: 0; box-shadow: none; transform: none; }
+.photo.sealed::before { display: none; }
+.photo.sealed img { border-radius: 3px; }
+.noteText { min-width: 0; display: grid; align-content: start; gap: 6px; }
+.noteText time { font: 13px Georgia, var(--heading-font); letter-spacing: .06em; color: #7a6650; }
+.noteText h3 { font: 600 22px/1.35 var(--heading-font); color: #30493b; overflow-wrap: anywhere; }
+.noteText p { color: var(--muted); font-size: 14px; line-height: 1.8; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.noteText small { font-size: 12px; color: var(--muted); }
+.srOnly { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+.emptyLetter { position: relative; max-width: 560px; margin: 12px auto 0; padding: 48px 44px 56px; text-align: center; background: url('/art/v3/letter/stationery.webp') center / 100% 100% no-repeat, #fbf3e3; filter: drop-shadow(0 10px 18px #6b4f3333); }
+.quill { display: block; width: 140px; height: 105px; margin: 0 auto 10px; background: url('/art/diaries/quill.webp') center / contain no-repeat; }
+.emptyLetter h3 { font: 600 24px var(--heading-font); color: #30493b; margin-bottom: 12px; }
+.emptyLetter p { color: var(--muted); font-size: 14px; line-height: 1.8; }
+.firstLink { display: inline-block; margin-top: 18px; font: 600 15px var(--heading-font); color: #7a4650; border-bottom: 1px solid #c89fa4; text-decoration: none; }
+.pressed { position: absolute; right: 18px; bottom: 14px; width: 84px; height: 56px; background: url('/art/v3/letter/rose.webp') center / contain no-repeat; transform: rotate(-14deg); opacity: .9; }
+.pager { display: flex; align-items: center; justify-content: center; gap: 18px; margin-top: 26px; font: 15px var(--heading-font); color: #6f5a3e; }
+.pager button { border: 0; background: none; color: inherit; }
+.pager button:disabled { opacity: .4; }
+.status { color: var(--muted); font-size: 14px; }
 .loading { display: grid; gap: 16px; }
 .loading > a { justify-self: start; }
+@container (min-width: 900px) {
+  .vine { max-width: 1000px; --gutter: min(18cqi, 180px); --vine-width: calc(var(--gutter) * .5); }
+  .bud { width: calc(var(--gutter) * .42); }
+  .starred .bud { width: calc(var(--gutter) * .52); }
+}
 @media (max-width: 700px) {
   .writingPaper:global(.MuiPaper-root), .readingPaper:global(.MuiPaper-root) { padding: 20px 16px; }
   .saveBar > div { gap: 10px; }
-  .diaryList .diaryRow { grid-template-columns: minmax(0, 1fr) 24px; gap: 10px; }
-  .diaryRow time { grid-column: 1 / -1; }
   .dates { gap: 10px; }
+  .vine { --vine-width: 30px; --gutter: 52px; gap: 22px; }
+  .bud { width: 32px; }
+  .starred .bud { width: 40px; }
+  .note { grid-template-columns: 1fr; padding: 14px; }
+  .photo img { aspect-ratio: 2.85; }
+  .emptyLetter { padding: 40px 24px 52px; }
 }

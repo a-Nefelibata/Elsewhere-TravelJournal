@@ -83,3 +83,26 @@ button:disabled { opacity: .6; }
   .formActions span { flex-basis: 100%; }
   .pagination { gap: 8px; }
 }
+.detailHeader { align-items: flex-end; }
+.detailTitle { min-width: 0; }
+.detailTitle h1 { overflow-wrap: anywhere; }
+.backLink { display: inline-flex; align-items: center; gap: 4px; font: 600 14px var(--heading-font); color: #6f5a3e; text-decoration: none; margin-bottom: 6px; }
+.backLink svg { width: 18px; height: 18px; }
+.backLink:hover { color: #30493b; }
+.detailDates { margin: 0; text-align: right; font: clamp(16px, 1.3vw, 20px)/1.6 Georgia, var(--heading-font); color: #30493b; letter-spacing: .04em; }
+.detailBody { padding: 0 2.6vw; }
+.detailMemory { position: relative; max-width: 56em; margin: 18px auto 30px; padding: 0 40px; text-align: center; font-family: var(--heading-font); line-height: 1.9; color: var(--text); overflow-wrap: anywhere; background: linear-gradient(45deg, transparent, #fffaf0, transparent);}
+.detailMemory::before, .detailMemory::after { content: '❦'; position: absolute; top: 50%; transform: translateY(-50%); color: #c89fa4; font-size: 30px; }
+.detailMemory::before { left: 8px; transform: translateY(-50%) scaleX(-1); }
+.detailMemory::after { right: 8px; }
+.detailMemory p { margin: 0; }
+.detailCities { color: #886627; font-size: 1.125em; }
+.detailTabs { margin: 10px 0 22px; border-bottom: 2px solid #bba47788; min-height: 44px; }
+.detailTabs :global(.MuiTabs-list) { justify-content: center; }
+.detailTabs :global(.MuiTabs-indicator) { display: none; }
+.detailTabs :global(.MuiTab-root) { font: 600 17px var(--heading-font); color: #463421; min-height: 44px; padding: 6px 28px; }
+.detailTabs :global(.MuiTab-root.Mui-selected) { color: #fff6df; background: url('/art/v3/tab.webp') center / 100% 100% no-repeat; }
+@media (max-width: 700px) {
+  .detailDates { text-align: left; }
+  .detailBody { padding: 0; }
+}

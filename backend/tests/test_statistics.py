@@ -38,8 +38,8 @@ def test_invalid_month_ranges_return_422(client, query):
 def test_month_range_accepts_120_months_and_extreme_supported_years(client):
     for query, count in [
         ('start_month=2000-01&end_month=2009-12', 120),
-        ('start_month=0001-01&end_month=0001-01', 1),
-        ('start_month=9999-12&end_month=9999-12', 1),
+        ('start_month=1950-01&end_month=1950-01', 1),
+        ('start_month=2100-12&end_month=2100-12', 1),
     ]:
         response = client.get('/api/statistics?' + query)
         assert response.status_code == 200

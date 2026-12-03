@@ -27,7 +27,7 @@ export function DateInput({ label, value, min, onChange }: {
   return <LocalizationProvider dateAdapter={AdapterDayjs} adapterLocale="zh-cn"
     localeText={zhCN.components.MuiLocalizationProvider.defaultProps.localeText}>
     <DatePicker label={label} value={draft} format="YYYY-MM-DD" inputRef={input}
-      minDate={parseDate(min ?? '') ?? dayjs('0001-01-01')} maxDate={dayjs('9999-12-31')}
+      minDate={parseDate(min ?? '') ?? dayjs('1950-01-01')} maxDate={dayjs('2100-12-31')}
       onChange={(date) => {
         setDraft(date)
         const next = date?.isValid() ? date.format('YYYY-MM-DD') : ''
