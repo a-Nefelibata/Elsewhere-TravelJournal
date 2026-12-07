@@ -3,6 +3,9 @@
 一个在自己电脑上运行的单人旅行手账。你可以按旅程记录城市停留、照片和日记，再从一张复古航海图上回看走过的地方。点击地图上的国家，信笺卷轴会展开，列出停留天数、相关旅程和到访城市。
 
 ![时空旅迹首页：航海图上的旅行足迹与最近旅程卡片](docs/assets/screenshot-homepage-overview.png)
+![时空旅迹首页：点击地图板块展开便签](docs/assets/screenshot-homepage-footprint-detail.png)
+![我的旅程页-CoverFlow：每段旅程是一册藏书](docs/assets/screenshot-trips.png)
+![我的旅程-旅程详情-日记列表页：花园便签](docs/assets/screenshot-diaries-list.png)
 
 ## 可以做什么
 
