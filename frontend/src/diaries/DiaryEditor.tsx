@@ -1,17 +1,11 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Link, useBeforeUnload, useBlocker, useLocation, useNavigate } from 'react-router-dom'
-import Accordion from '@mui/material/Accordion'
-import AccordionDetails from '@mui/material/AccordionDetails'
-import AccordionSummary from '@mui/material/AccordionSummary'
 import Alert from '@mui/material/Alert'
 import Button from '@mui/material/Button'
-import Checkbox from '@mui/material/Checkbox'
-import Chip from '@mui/material/Chip'
-import FormControlLabel from '@mui/material/FormControlLabel'
-import Paper from '@mui/material/Paper'
-import TextField from '@mui/material/TextField'
 import ArrowBackIcon from '@mui/icons-material/ArrowBack'
-import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
+import EditOutlinedIcon from '@mui/icons-material/EditOutlined'
+import MenuBookOutlinedIcon from '@mui/icons-material/MenuBookOutlined'
+import SaveOutlinedIcon from '@mui/icons-material/SaveOutlined'
 import { api } from '../api'
 import { MaterialDialog } from '../components/Dialog'
 import { DateInput } from '../components/DateInput'
@@ -34,6 +28,7 @@ export function DiaryEditor({ trip, stays, diaryId, today }: { trip: Trip; stays
   const [pending, setPending] = useState(0)
   const [reload, setReload] = useState(0)
   const [editorVersion, setEditorVersion] = useState(0)
+  const [editingDates, setEditingDates] = useState(false)
   const pageRef = useRef<HTMLDivElement>(null)
   const saveBarRef = useRef<HTMLDivElement>(null)
   useLayoutEffect(() => {
@@ -60,7 +55,7 @@ export function DiaryEditor({ trip, stays, diaryId, today }: { trip: Trip; stays
   useEffect(() => {
     if (loadedId.current === diaryId) return
     const controller = new AbortController()
-    setError(''); setForm(null); setInitial(null); setPending(0)
+    setError(''); setForm(null); setInitial(null); setPending(0); setEditingDates(false)
     const load = diaryId === 'new' ? Promise.resolve(emptyDiary(today)) : api<Diary>(`/trips/${trip.id}/diaries/${diaryId}`, { signal: controller.signal })
     load.then((record) => {
       if (controller.signal.aborted) return
@@ -95,45 +90,61 @@ export function DiaryEditor({ trip, stays, diaryId, today }: { trip: Trip; stays
     {error ? <Alert severity="error" action={<Button color="error" onClick={() => setReload((value) => value + 1)}>重试</Button>}>{error}</Alert> : <p role="status">正在读取日记…</p>}
     <Button component={Link} startIcon={<ArrowBackIcon />} to={`/trips/${trip.id}?tab=diaries`}>返回日记列表</Button>
   </section>
-  return <div ref={pageRef}>
+  const state = busy ? 'saving' : error ? 'error' : dirty ? 'dirty' : loadedId.current === 'new' ? 'blank' : 'saved'
+  const label = busy ? '封存中…' : error ? '封存失败' : dirty ? '墨迹未干' : loadedId.current === 'new' ? '尚未落笔' : '已封存'
+  const datesInvalid = !form.start_date || !form.end_date || form.end_date < form.start_date
+  return <div ref={pageRef} className={styles.desk}>
     <div ref={saveBarRef} className={styles.saveBar}>
-      <Button component={Link} startIcon={<ArrowBackIcon />} to={`/trips/${trip.id}?tab=diaries`}>{trip.name} · 日记</Button>
-      <div><Chip size="small" variant="outlined" role="status" color={error ? 'error' : 'default'}
-        sx={dirty && !error ? { color: '#885b63', borderColor: 'secondary.main' } : undefined}
-        label={busy ? '保存中…' : error ? '保存失败' : dirty ? '未保存' : loadedId.current === 'new' ? '未修改' : '已保存'} />
-        {loadedId.current !== 'new' && <Button component={Link} variant="outlined" to={`/trips/${trip.id}/diaries/${loadedId.current}`}>阅读</Button>}
-        <Button type="submit" form="diary-metadata" variant="contained" disabled={busy || pending > 0}>{busy ? '保存中…' : '保存'}</Button>
+      <Link className={styles.backLink} to={`/trips/${trip.id}?tab=diaries`}><ArrowBackIcon />{trip.name} · 日记</Link>
+      <div className={styles.saveActions}>
+        <span role="status" className={styles.inkStatus} data-state={state}>{label}</span>
+        {loadedId.current !== 'new' && <Link className={styles.textAction} to={`/trips/${trip.id}/diaries/${loadedId.current}`}><MenuBookOutlinedIcon />阅读</Link>}
+        <button type="submit" form="diary-metadata" className={styles.seal} disabled={busy || pending > 0}>
+          <span className={styles.wax} aria-hidden="true"><SaveOutlinedIcon /></span>
+          <span>{busy ? '封存中…' : '封存'}</span>
+        </button>
       </div>
     </div>
     {error && <Alert severity="error" sx={{ mb: 2 }}>{error} 当前编辑内容仍保留，可重新保存。</Alert>}
     {pending > 0 && <Alert severity="info" role="status" sx={{ mb: 2 }}>还有 {pending} 张图片未完成上传，请等待，或移除失败项后保存。</Alert>}
-    <Paper component="article" variant="outlined" className={styles.writingPaper}>
-      <p className={styles.eyebrow}>把这段旅程，写成自己的故事</p>
-      <form id="diary-metadata" onSubmit={(event) => { event.preventDefault(); void save() }} className={styles.metadata}>
-        <TextField label="日记标题" variant="standard" className={styles.titleInput} placeholder="未命名日记" value={form.title}
-          slotProps={{ inputLabel: { shrink: true }, htmlInput: { maxLength: 200 } }} onChange={(e) => setForm({ ...form, title: e.target.value })} />
-        <div className={styles.dates}>
-          <DateInput label="记录开始日期" value={form.start_date}
-            onChange={(value) => setForm((current) => current && { ...current, start_date: value })} />
-          <DateInput label="记录结束日期" value={form.end_date} min={form.start_date}
-            onChange={(value) => setForm((current) => current && { ...current, end_date: value })} />
-          <FormControlLabel label="星标" control={<Checkbox checked={form.starred} onChange={(e) => setForm({ ...form, starred: e.target.checked })} />} />
+    <article className={`${styles.manuscript} ${styles.writing}`}>
+      <button type="button" className={styles.ribbonStar} aria-pressed={form.starred} aria-label="星标"
+        title={form.starred ? '取消星标' : '加星标'} onClick={() => setForm({ ...form, starred: !form.starred })}>
+        <span aria-hidden="true">✦</span>
+      </button>
+      <form id="diary-metadata" onSubmit={(event) => { event.preventDefault(); void save() }}>
+        <input className={styles.titleInput} aria-label="日记标题" placeholder="未命名日记" maxLength={200}
+          value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} />
+        <div className={styles.flourish} aria-hidden="true"><span>❦</span></div>
+        <div className={styles.letterhead}>
+          {!(editingDates || datesInvalid) ? (
+            <button type="button" className={styles.postmark} onClick={() => setEditingDates(true)} title="点击修改日期">
+              <span className={styles.airmailStamp} aria-hidden="true" />记于 {dateRange(form.start_date, form.end_date)}
+              <EditOutlinedIcon className={styles.postmarkEdit} />
+            </button>
+          ) : (
+            <div className={styles.dates}>
+              <DateInput label="记录开始日期" value={form.start_date}
+                onChange={(value) => setForm((current) => current && { ...current, start_date: value })} />
+              <DateInput label="记录结束日期" value={form.end_date} min={form.start_date}
+                onChange={(value) => setForm((current) => current && { ...current, end_date: value })} />
+              <button type="button" className={styles.textAction} disabled={datesInvalid} onClick={() => setEditingDates(false)}>完成</button>
+            </div>
+          )}
         </div>
-        <Accordion disableGutters elevation={0} square className={styles.associations}>
-          <AccordionSummary expandIcon={<ExpandMoreIcon />} id="diary-stays-summary" aria-controls="diary-stays">
-            关联停留 · 已选 {form.stay_ids.length} 项
-          </AccordionSummary>
-          <AccordionDetails className={styles.associationOptions}>
-            <p>主动选择这篇日记涉及的停留；日期不会自动匹配。没有路线也可以写日记。</p>
-            {stays.map((stay) => <FormControlLabel key={stay.id} label={`${stay.city.name} · ${dateRange(stay.start_date, stay.end_date)}`}
-              control={<Checkbox checked={form.stay_ids.includes(stay.id)} onChange={(e) => setForm({ ...form, stay_ids: e.target.checked ? [...form.stay_ids, stay.id] : form.stay_ids.filter((id) => id !== stay.id) })} />} />)}
-            {!stays.length && <p>这段旅程还没有停留记录，之后可补充关联。</p>}
-          </AccordionDetails>
-        </Accordion>
+        <fieldset className={styles.tickets}>
+          <legend>关联停留 · 已选 {form.stay_ids.length} 项</legend>
+          <p>选择这篇日记涉及的停留点；日期不会自动匹配。没有路线也可以写日记。</p>
+          <div className={styles.ticketRow}>{stays.map((stay) => <label key={stay.id} className={styles.ticket}>
+            <input type="checkbox" checked={form.stay_ids.includes(stay.id)} onChange={(e) => setForm({ ...form, stay_ids: e.target.checked ? [...form.stay_ids, stay.id] : form.stay_ids.filter((id) => id !== stay.id) })} />
+            <span>{stay.city.name}</span><small>{dateRange(stay.start_date, stay.end_date)}</small>
+          </label>)}</div>
+          {!stays.length && <p>这段旅程还没有停留记录，之后可补充关联。</p>}
+        </fieldset>
       </form>
       <RichEditor key={editorVersion} initial={initial.body} onChange={(body) => setForm((current) => current && { ...current, body })} onPending={setPending} />
       <p className={styles.footerNote}>仅在点击保存时写入。图片上传后也需要保存日记。</p>
-    </Paper>
+    </article>
     {blocker.state === 'blocked' && <MaterialDialog title={busy ? '正在保存' : '放弃未保存的修改？'} alert onClose={() => blocker.reset()}>
       <p>{busy ? '请等待保存结果后再离开。' : '当前有未保存的修改，离开将丢失这些修改。'}</p>
       <footer className={forms.materialActions}>{!busy && <Button variant="contained" color="error" onClick={() => {
