@@ -1,9 +1,12 @@
-import { useEffect, useRef, useState } from 'react'
-import { EditorContent, NodeViewWrapper, ReactNodeViewRenderer, useEditor, type NodeViewProps, type Editor } from '@tiptap/react'
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type PointerEvent, type InputHTMLAttributes } from 'react'
+import { EditorContent, NodeViewWrapper, ReactNodeViewRenderer, useEditor, type NodeViewProps } from '@tiptap/react'
 import { Node, mergeAttributes } from '@tiptap/core'
 import StarterKit from '@tiptap/starter-kit'
 import AddLocationAltOutlinedIcon from '@mui/icons-material/AddLocationAltOutlined'
 import AddPhotoAlternateOutlinedIcon from '@mui/icons-material/AddPhotoAlternateOutlined'
+import DragIndicatorIcon from '@mui/icons-material/DragIndicator'
+import DeleteOutlinedIcon from '@mui/icons-material/DeleteOutlined'
+import OpenInFullIcon from '@mui/icons-material/OpenInFull'
 import FormatBoldIcon from '@mui/icons-material/FormatBold'
 import FormatItalicIcon from '@mui/icons-material/FormatItalic'
 import FormatListBulletedIcon from '@mui/icons-material/FormatListBulleted'
@@ -16,53 +19,138 @@ import UndoIcon from '@mui/icons-material/Undo'
 import { api } from '../api'
 import { Dialog } from '../components/Dialog'
 import type { DocNode } from './types'
-import { moveBlock, safeUrl } from './rules'
+import { safeUrl } from './rules'
 import styles from './Diaries.module.css'
 import forms from '../trips/Trips.module.css'
 
-function moveNode(editor: Editor, position: number, direction: number) {
-  const { doc, tr } = editor.state
-  const resolved = doc.resolve(position)
-  const index = resolved.index()
-  const parent = resolved.parent
-  if (index + direction < 0 || index + direction >= parent.childCount) return
-  const blocks = moveBlock(parent.content.toJSON() as DocNode[], index, direction)
-  editor.view.dispatch(tr.replaceWith(resolved.start(), resolved.start() + parent.content.size, blocks.map((block) => editor.schema.nodeFromJSON(block))).scrollIntoView())
-  editor.commands.focus()
+// Let the native input own the caret and the IME's uncommitted composition.
+// Only actual attribute changes (including editor undo) should rewrite its value.
+function CardInput({ value, onCommit, ...props }: Omit<InputHTMLAttributes<HTMLInputElement>, 'value' | 'onChange'> & {
+  value: string; onCommit: (value: string) => void
+}) {
+  const input = useRef<HTMLInputElement>(null)
+  const composing = useRef(false)
+  const committed = useRef(value)
+  useLayoutEffect(() => {
+    committed.current = value
+    if (input.current && !composing.current && input.current.value !== value) input.current.value = value
+  }, [value])
+  const commit = (text: string) => {
+    if (committed.current === text) return
+    committed.current = text
+    onCommit(text)
+  }
+  return <input {...props} ref={input}
+    onCompositionStart={() => { composing.current = true }}
+    onCompositionEnd={(event) => { composing.current = false; commit(event.currentTarget.value) }}
+    onInput={(event) => { if (!composing.current) commit(event.currentTarget.value) }}
+    onBlur={(event) => { composing.current = false; commit(event.currentTarget.value) }} />
 }
 
-function CardNode({ node, editor, getPos, updateAttributes, deleteNode, selected }: NodeViewProps) {
+const DEFAULT_PHOTO_WIDTH = 640
+const MIN_PHOTO_WIDTH = 160
+const MAX_PHOTO_WIDTH = 960
+
+function DiaryPhoto({ node, editor, updateAttributes, actions }: Pick<NodeViewProps, 'node' | 'editor' | 'updateAttributes'> & { actions: ReactNode }) {
+  const { mediaId, caption, width } = node.attrs
+  const figure = useRef<HTMLElement>(null)
+  const gesture = useRef<{ id: number; x: number; y: number; width: number; aspect: number } | null>(null)
+  const [preview, setPreview] = useState<number | null>(null)
+  const [available, setAvailable] = useState(MAX_PHOTO_WIDTH)
+  useLayoutEffect(() => {
+    const container = figure.current?.parentElement
+    if (!editor.isEditable || !container) return
+    const measure = () => setAvailable(Math.min(MAX_PHOTO_WIDTH, container.clientWidth))
+    measure()
+    const observer = new ResizeObserver(measure)
+    observer.observe(container)
+    return () => observer.disconnect()
+  }, [editor.isEditable])
+
+  const displayed = Math.min(preview ?? width, available)
+  const clamp = (size: number) => Math.min(available, Math.max(MIN_PHOTO_WIDTH, Math.round(size)))
+  const dragWidth = (event: PointerEvent<HTMLButtonElement>) => {
+    const start = gesture.current
+    if (!start || start.id !== event.pointerId) return null
+    // The frame is centred, so its right edge travels half the width change.
+    const horizontal = 2 * (event.clientX - start.x)
+    const vertical = (event.clientY - start.y) * start.aspect
+    return clamp(start.width + (Math.abs(horizontal) >= Math.abs(vertical) ? horizontal : vertical))
+  }
+  const cancel = () => { gesture.current = null; setPreview(null) }
+  return <figure ref={figure} className={styles.photoCard} style={{ width: preview ?? width }}>
+    {actions}
+    <div className={styles.photoSurface}>
+      <img src={`/media/${mediaId}`} alt={caption || '旅行照片'} draggable={false} />
+      {editor.isEditable && <button type="button" className={styles.resizeCorner} role="slider" aria-label="图片宽度"
+        aria-valuemin={Math.min(available, MIN_PHOTO_WIDTH)} aria-valuemax={available} aria-valuenow={displayed}
+        aria-valuetext={`${displayed} 像素`} title="拖动等比缩放，或使用方向键" disabled={available <= MIN_PHOTO_WIDTH}
+        onPointerDown={(event) => {
+          if (event.button !== 0 || !event.isPrimary || !figure.current) return
+          event.preventDefault()
+          const img = figure.current.querySelector('img')!
+          gesture.current = { id: event.pointerId, x: event.clientX, y: event.clientY, width: figure.current.offsetWidth,
+            aspect: img.naturalHeight ? img.naturalWidth / img.naturalHeight : 1 }
+          event.currentTarget.setPointerCapture(event.pointerId)
+        }}
+        onPointerMove={(event) => { const size = dragWidth(event); if (size !== null) setPreview(size) }}
+        onPointerUp={(event) => {
+          const size = dragWidth(event)
+          if (size === null) return
+          if (size !== gesture.current?.width) updateAttributes({ width: size })
+          cancel()
+        }}
+        onLostPointerCapture={cancel} onPointerCancel={cancel}
+        onKeyDown={(event) => {
+          const sizes: Record<string, number> = { ArrowRight: displayed + 8, ArrowUp: displayed + 8,
+            ArrowLeft: displayed - 8, ArrowDown: displayed - 8, Home: MIN_PHOTO_WIDTH, End: available }
+          if (!(event.key in sizes)) return
+          event.preventDefault()
+          updateAttributes({ width: clamp(sizes[event.key]) })
+        }}><OpenInFullIcon /></button>}
+    </div>
+    {editor.isEditable ? <CardInput aria-label="图片说明" placeholder="为这张照片写一句说明…" maxLength={2000}
+      value={caption} onCommit={(text) => updateAttributes({ caption: text })} /> : caption && <figcaption>{caption}</figcaption>}
+  </figure>
+}
+
+function CardNode({ node, editor, updateAttributes, deleteNode, selected }: NodeViewProps) {
   const image = node.type.name === 'image'
   const attrs = node.attrs
-  return <NodeViewWrapper className={`${styles.embedded} ${image ? styles.photoCard : styles.postcard} ${selected ? styles.selected : ''}`} contentEditable={false}>
-    {editor.isEditable && <div className={styles.nodeActions}>
-      <span data-drag-handle draggable="true" role="button" tabIndex={0} aria-label="拖动卡片" title="拖动可调整顺序；也可用上移、下移">⠿</span>
-      <span>{image ? '图片' : '地点卡片'}</span>
-      <button type="button" onClick={() => { const pos = getPos(); if (pos !== undefined) moveNode(editor, pos, -1) }}>上移</button>
-      <button type="button" onClick={() => { const pos = getPos(); if (pos !== undefined) moveNode(editor, pos, 1) }}>下移</button>
-      <button type="button" onClick={deleteNode}>移除</button>
-    </div>}
-    {image ? <figure><img src={`/media/${attrs.mediaId}`} alt={attrs.caption || '旅行照片'} draggable={false} />
-      {editor.isEditable ? <input aria-label="图片说明" placeholder="为这张照片写一句说明…" maxLength={2000} value={attrs.caption} onChange={(e) => updateAttributes({ caption: e.target.value })} /> : attrs.caption && <figcaption>{attrs.caption}</figcaption>}
-    </figure> : <div className={styles.place}>
-      <div className={styles.placeBody}>
-        {editor.isEditable ? <>
-          <label>地点名称<input value={attrs.name} maxLength={200} onChange={(e) => updateAttributes({ name: e.target.value })} /></label>
-          <label>地址说明<input value={attrs.address} maxLength={2000} onChange={(e) => updateAttributes({ address: e.target.value })} /></label>
-          <label>地图链接<input type="url" placeholder="https://…（可留空）" value={attrs.mapUrl} onChange={(e) => updateAttributes({ mapUrl: e.target.value })} /></label>
-          {!!attrs.mapUrl && !safeUrl(attrs.mapUrl) && <p role="alert">地图链接须以 http:// 或 https:// 开头</p>}
-        </> : <><h3>⌖ {attrs.name}</h3>{attrs.address && <p>{attrs.address}</p>}{safeUrl(attrs.mapUrl) && <a href={attrs.mapUrl} target="_blank" rel="noopener noreferrer">在外部地图查看 ↗</a>}</>}
-      </div>
-      <span className={styles.stamp} aria-hidden="true" />
+  const editable = editor.isEditable
+  const actions = editable && <>
+    <span className={styles.cardDrag} data-drag-handle draggable="true" title="拖动调整顺序"><DragIndicatorIcon /></span>
+    <button className={styles.cardRemove} type="button" onClick={deleteNode} title="移除" aria-label={image ? '移除图片' : '移除地点卡片'}><DeleteOutlinedIcon /></button>
+  </>
+  return <NodeViewWrapper className={`${styles.embedded} ${selected && editable ? styles.selected : ''}`} contentEditable={false}>
+    {image ? <DiaryPhoto node={node} editor={editor} updateAttributes={updateAttributes} actions={actions} /> : <div className={styles.roadSign}>
+      {actions}
+      {editable ? <>
+        <CardInput className={styles.signName} aria-label="地点名称" placeholder="地点名称" maxLength={200}
+          value={attrs.name} onCommit={(name) => updateAttributes({ name })} />
+        <CardInput aria-label="地址说明" placeholder="地址说明" maxLength={2000}
+          value={attrs.address} onCommit={(address) => updateAttributes({ address })} />
+        <CardInput className={styles.signLink} type="url" aria-label="地图链接" placeholder="地图链接（可留空）" maxLength={4096}
+          value={attrs.mapUrl ?? ''} onCommit={(mapUrl) => updateAttributes({ mapUrl })} />
+        {!!attrs.mapUrl && !safeUrl(attrs.mapUrl) && <small role="alert">地图链接须以 http:// 或 https:// 开头</small>}
+      </> : <>
+        <h3 className={styles.signName}>{attrs.name}</h3>
+        {attrs.address && <p>{attrs.address}</p>}
+        {safeUrl(attrs.mapUrl) && <a className={styles.signLink} href={attrs.mapUrl} target="_blank" rel="noopener noreferrer">在外部地图查看 ↗</a>}
+      </>}
     </div>}
   </NodeViewWrapper>
 }
 
 const ImageNode = Node.create({
   name: 'image', group: 'block', atom: true, draggable: true,
-  addAttributes() { return { mediaId: { default: null }, caption: { default: '' } } },
-  parseHTML() { return [{ tag: 'figure[data-media-id]', getAttrs: (element) => ({ mediaId: Number(element.getAttribute('data-media-id')), caption: element.querySelector('figcaption')?.textContent || '' }) }] },
-  renderHTML({ node }) { return ['figure', { 'data-media-id': node.attrs.mediaId }, ['img', { src: `/media/${node.attrs.mediaId}`, alt: node.attrs.caption }], ['figcaption', {}, node.attrs.caption]] },
+  addAttributes() { return { mediaId: { default: null }, caption: { default: '' }, width: { default: DEFAULT_PHOTO_WIDTH } } },
+  parseHTML() { return [{ tag: 'figure[data-media-id]', getAttrs: (element) => {
+    const width = Number(element.getAttribute('data-width'))
+    return { mediaId: Number(element.getAttribute('data-media-id')), caption: element.querySelector('figcaption')?.textContent || '',
+      width: Number.isInteger(width) && width >= MIN_PHOTO_WIDTH && width <= MAX_PHOTO_WIDTH ? width : DEFAULT_PHOTO_WIDTH }
+  } }] },
+  renderHTML({ node }) { return ['figure', { 'data-media-id': node.attrs.mediaId, 'data-width': node.attrs.width }, ['img', { src: `/media/${node.attrs.mediaId}`, alt: node.attrs.caption }], ['figcaption', {}, node.attrs.caption]] },
   addNodeView() { return ReactNodeViewRenderer(CardNode) },
 })
 const PlaceNode = Node.create({

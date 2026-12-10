@@ -46,7 +46,7 @@ def validate_body(body: dict) -> dict:
         attrs = node.get('attrs', {})
         if not isinstance(attrs, dict):
             fail()
-        permitted = {'heading': {'level'}, 'orderedList': {'start', 'type'}, 'image': {'mediaId', 'caption'},
+        permitted = {'heading': {'level'}, 'orderedList': {'start', 'type'}, 'image': {'mediaId', 'caption', 'width'},
                      'placeCard': {'name', 'address', 'mapUrl'}}.get(kind, set())
         if set(attrs) - permitted:
             fail()
@@ -59,6 +59,8 @@ def validate_body(body: dict) -> dict:
                 fail()
         if kind == 'image':
             if type(attrs.get('mediaId')) is not int or attrs['mediaId'] <= 0:
+                fail()
+            if 'width' in attrs and (type(attrs['width']) is not int or not 160 <= attrs['width'] <= 960):
                 fail()
             if not isinstance(attrs.get('caption', ''), str) or len(attrs.get('caption', '')) > 2000:
                 fail()

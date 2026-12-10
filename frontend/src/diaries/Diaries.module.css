@@ -99,29 +99,45 @@
 .prose p:empty::before { content: '\00a0'; }
 .reading .prose > p:first-child::first-letter { float: left; font: 600 3.1em/1 var(--heading-font); color: #a2576a; margin: .08em .12em 0 0; }
 .embedded { margin: 28px 0; position: relative; }
-.selected { outline: 2px solid var(--green); outline-offset: 4px; }
-.nodeActions { display: flex; align-items: center; gap: 8px; padding: 4px 6px; margin-bottom: 8px; font: 12px var(--heading-font); color: #7a6650; background: #f3e8d6cc; border-radius: 3px; }
-.nodeActions span:nth-child(2) { margin-right: auto; }
-.nodeActions span[data-drag-handle] { cursor: grab; padding: 4px 8px; font-size: 18px; }
-.nodeActions button { border: 0; background: none; color: #6f5a3e; padding: 4px 6px; font-size: 12px; cursor: pointer; }
-.nodeActions button:hover { color: #30493b; }
-.photoCard { max-width: 640px; margin-inline: auto; background: #fff; padding: 12px 12px 4px; box-shadow: 0 4px 14px #6b4f3333; transform: rotate(-.5deg); }
+.selected > :is(.photoCard, .roadSign) { outline: 2px solid var(--green); outline-offset: 3px; }
+.cardDrag, .cardRemove, .resizeCorner {
+  position: absolute; z-index: 3; display: grid; place-items: center;
+  width: 28px; height: 28px; padding: 0; border: 1px solid #bba98b; border-radius: 5px;
+  background: #eddfbdf0; color: #695637; line-height: 1; user-select: none;
+}
+.cardDrag { top: 7px; left: 7px; cursor: grab; }
+.cardDrag:active { cursor: grabbing; }
+.cardRemove { top: 7px; right: 7px; background: #eccac2; color: #793339; }
+/* .cardRemove:hover { background: #f5ddd7; } */
+.cardDrag svg, .cardRemove svg, .resizeCorner svg { width: 17px; height: 17px; pointer-events: none; }
+.resizeCorner { bottom: 0; right: 0; cursor: nwse-resize; touch-action: none; border-radius: 5px 0 0 0; }
+.resizeCorner svg { transform: scaleX(-1); }
+.photoSurface { position: relative; }
+.photoCard { position: relative; max-width: 100%; margin: 0 auto; background: #fff; padding: 12px 12px 4px; box-shadow: 0 4px 14px #6b4f3333; transform: rotate(-.5deg); }
 .photoCard::before { content: ''; position: absolute; top: -11px; left: 50%; width: 84px; height: 22px; z-index: 2; transform: translateX(-50%) rotate(-4deg); background: repeating-linear-gradient(45deg, #e8c6c7d9 0 6px, #f3dcd8d9 6px 12px); clip-path: polygon(0 0, 6% 50%, 0 100%, 100% 100%, 94% 50%, 100% 0); }
-.photoCard figure { margin: 0; }
 .photoCard img { display: block; width: 100%; height: auto; }
-.photoCard figcaption, .photoCard figure input { display: block; width: 100%; border: 0; background: transparent; padding: 10px 8px 8px; text-align: center; font: 14px var(--heading-font); color: #7a6650; white-space: pre-wrap; }
-.postcard { background: linear-gradient(#fdf7ec, #f9efdf); border: 1px solid #d9c3a0; border-radius: 3px; box-shadow: inset 0 0 0 4px #fdf7ec, inset 0 0 0 5px #e6d4b6, 0 6px 14px -10px #6b4f3366; }
-.place { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 18px; align-items: center; padding: 14px 18px 14px 22px; }
-.placeBody { min-width: 0; display: grid; grid-template-columns: 1fr 1.4fr; gap: 6px 14px; }
-.reading .placeBody { display: block; }
-.place h3 { font: 600 19px/1.4 var(--heading-font); color: #30493b; }
-.place p { font-size: 13px; color: #7a6650; white-space: pre-wrap; margin-top: 2px; }
-.place a { font-size: 13px; color: #7a4650; }
-.place label { display: grid; gap: 2px; font-size: 12px; color: #9a7f5f; }
-.place label:nth-of-type(3) { grid-column: 1 / -1; }
-.place input { width: 100%; border: 0; border-bottom: 1px dashed #cdb48e; background: transparent; padding: 4px 2px; font: 15px var(--heading-font); color: var(--text); }
-.place [role=alert] { grid-column: 1 / -1; font-size: 12px; color: var(--error); }
-.stamp { width: 54px; height: 64px; background: url('/art/v3/letter/rose.webp') center / 80% auto no-repeat, #fbf1e6; border: 2px solid #fff; outline: 1px solid #d9c3a0; -webkit-mask: radial-gradient(circle 3px, transparent 96%, #000) -3px -3px / 9px 9px; mask: radial-gradient(circle 3px, transparent 96%, #000) -3px -3px / 9px 9px; transform: rotate(4deg); }
+.photoCard figcaption, .photoCard input { display: block; width: 100%; border: 0; background: transparent; padding: 10px 8px 8px; text-align: center; font: 14px var(--heading-font); color: var(--text); white-space: pre-wrap; }
+/* 双道搪瓷边与四角铆钉，中央留给地名。 */
+.roadSign {
+  --rivet: radial-gradient(circle, #e9dfc5 0 1px, #897b65 1.5px 2.5px, transparent 3px);
+  position: relative; display: grid; justify-items: center; gap: 8px;
+  max-width: 34rem; margin-inline: auto; padding: 18px clamp(18px, 4%, 32px);
+  text-align: center; overflow-wrap: anywhere; color: #293e38;
+  border: 3px solid #30443d; border-radius: 10px;
+  background: var(--rivet) left 6px top 6px / 8px 8px no-repeat,
+    var(--rivet) right 6px top 6px / 8px 8px no-repeat,
+    var(--rivet) left 6px bottom 6px / 8px 8px no-repeat,
+    var(--rivet) right 6px bottom 6px / 8px 8px no-repeat,
+    linear-gradient(170deg, #fffcf1, #eee6d4);
+  box-shadow: inset 0 0 0 2px #fff9e9, inset 0 0 0 3px #63736a, 0 3px 0 #b5a990, 0 6px 12px -8px #514735;
+}
+.writing .roadSign .signName { width: calc(100% - 40px); }
+.roadSign input { width: 100%; min-width: 0; text-align: center; font: inherit; color: inherit; background: transparent; border: 0; border-bottom: 1px dashed #b8ad95; }
+.roadSign .signName { font: 700 clamp(22px, 2.4vw, 32px)/1.25 var(--heading-font); letter-spacing: .04em; }
+.roadSign p, .roadSign input { font-size: 15px; line-height: 1.5; }
+.roadSign p { white-space: pre-wrap; }
+.roadSign .signLink { font: 13px/1.5 var(--heading-font); color: #53695d; }
+.roadSign [role=alert] { color: var(--error); font-size: 12px; }
 .footerNote { text-align: center; color: var(--muted); font-size: 12px; margin-top: 32px; padding-top: 18px; border-top: 1px dotted #d3b88f; }
 .articleHeader { text-align: center; margin-bottom: 28px; }
 .articleHeader h1 { font: 600 clamp(28px, 3.6vw, 44px)/1.35 var(--heading-font); color: #30493b; overflow-wrap: anywhere; }
@@ -192,8 +208,6 @@
   .ribbonStar { right: 16px; }
   .toolbar button, .uploadButton { width: 34px; height: 34px; }
   .toolSep { margin: 0 2px; }
-  .placeBody { grid-template-columns: 1fr; }
-  .stamp { width: 40px; height: 48px; }
   .saveActions { gap: 12px; }
   .dates { gap: 10px; }
   .vine { --vine-width: 30px; --gutter: 52px; gap: 22px; }

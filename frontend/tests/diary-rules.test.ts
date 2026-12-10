@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { diarySnapshot, emptyDiary, safeUrl, moveBlock } from '../src/diaries/rules.ts'
+import { diarySnapshot, emptyDiary, safeUrl } from '../src/diaries/rules.ts'
 
 test('snapshot ignores key order and association order but tracks actual saved fields', () => {
   const a = { ...emptyDiary('2026-10-16'), stay_ids: [3, 1] }
@@ -18,11 +18,8 @@ test('save acknowledges the submitted snapshot while edits made during saving re
   assert.equal(diarySnapshot({ ...current, title: '提交时' }), saved)
 })
 
-test('external links accept only http(s); block movement preserves all content and captions', () => {
+test('external links accept only http(s)', () => {
   assert.equal(safeUrl('https://example.com/map'), true)
   assert.equal(safeUrl('javascript:alert(1)'), false)
   assert.equal(safeUrl('//example.com'), false)
-  const blocks = [{ type: 'paragraph' }, { type: 'image', attrs: { mediaId: 5, caption: '保留说明' } }, { type: 'placeCard', attrs: { name: '海边' } }]
-  assert.deepEqual(moveBlock(blocks, 1, -1), [blocks[1], blocks[0], blocks[2]])
-  assert.deepEqual(moveBlock(blocks, 0, -1), blocks)
 })

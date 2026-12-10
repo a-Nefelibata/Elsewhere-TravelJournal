@@ -120,6 +120,15 @@ def test_media_and_nontext_content(client):
     ]}
     saved = client.post(url, json=payload(body=document)).json()
     assert saved['has_content'] and saved['word_count'] == 0 and saved['body'] == document
+    photo = document['content'][0]['attrs']
+    photo['width'] = 360
+    detail_url = f"{url}/{saved['id']}"
+    assert client.put(detail_url, json=payload(body=document)).status_code == 200
+    assert client.get(detail_url).json()['body'] == document
+    for invalid_width in (0, 961, '360', True):
+        photo['width'] = invalid_width
+        assert client.put(detail_url, json=payload(body=document)).status_code == 422
+    assert client.get(detail_url).json()['body']['content'][0]['attrs']['width'] == 360
     client.delete(f"{url}/{saved['id']}")
     assert client.get(media['url']).status_code == 200
     assert client.post('/api/media', files={'file': ('fake.png', b'not an image', 'image/png')}).status_code == 422

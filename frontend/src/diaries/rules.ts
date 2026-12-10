@@ -1,4 +1,4 @@
-import type { DiaryInput, DocNode } from './types.ts'
+import type { DiaryInput } from './types.ts'
 
 export function emptyDiary(today: string): DiaryInput {
   return { title: '', start_date: today, end_date: today, stay_ids: [], starred: false, body: { type: 'doc', content: [{ type: 'paragraph' }] } }
@@ -16,12 +16,4 @@ export function diarySnapshot(diary: DiaryInput): string {
 
 export function safeUrl(value: string): boolean {
   try { return ['http:', 'https:'].includes(new URL(value).protocol) } catch { return false }
-}
-
-export function moveBlock(blocks: DocNode[], index: number, direction: number): DocNode[] {
-  const target = index + direction
-  if (index < 0 || target < 0 || target >= blocks.length) return blocks
-  const next = [...blocks]
-  ;[next[index], next[target]] = [next[target], next[index]]
-  return next
 }
