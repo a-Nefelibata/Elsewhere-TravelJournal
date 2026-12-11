@@ -2,17 +2,19 @@
 
 一个在自己电脑上运行的单人旅行手账。你可以按旅程记录城市停留、照片和日记，再从一张复古航海图上回看走过的地方。点击地图上的国家，信笺卷轴会展开，列出停留天数、相关旅程和到访城市。
 
-![时空旅迹首页：航海图上的旅行足迹与最近旅程卡片](docs/assets/screenshot-homepage-overview.png)
-![时空旅迹首页：点击地图板块展开便签](docs/assets/screenshot-homepage-footprint-detail.png)
-![我的旅程页-CoverFlow：每段旅程是一册藏书](docs/assets/screenshot-trips.png)
-![我的旅程-旅程详情-日记列表页：花园便签](docs/assets/screenshot-diaries-list.png)
-
 ## 可以做什么
 
 - **记录旅程**：创建旅程、上传封面，在路线地图和时间轴上整理城市与停留日期。
 - **写图文日记**：插入照片、关联旅程中的停留地点，给想再读的文章加星标。
 - **回看足迹**：浏览到访国家和城市。只有同时标记为「已到访」和「计入足迹」的停留才会点亮地图，所以可以提前填写路线。
 - **整理旅行收藏**：查看到访分布、月度趋势与日记统计，为喜欢的城市建立榜单、添加理由并调整顺序。
+
+![时空旅迹首页：航海图上的旅行足迹与最近旅程卡片](docs/assets/screenshot-homepage-overview.png)
+![时空旅迹首页：点击地图板块展开便签](docs/assets/screenshot-homepage-footprint-detail.png)
+![我的旅程页-CoverFlow：每段旅程是一册藏书](docs/assets/screenshot-trips.png)
+![我的旅程-旅程详情-沿途日历](docs/assets/screenshot-trip-calendar.png)
+![我的旅程-旅程详情-日记列表页：花园便签](docs/assets/screenshot-diaries-list.png)
+![我的旅程-旅程详情-日记编辑](docs/assets/screenshot-edit-diary.png)
 
 前端使用 React、TypeScript、Vite 和 MUI，日记编辑器基于 Tiptap。后端使用 FastAPI、SQLAlchemy 和 PostgreSQL。地图边界和城市目录随仓库提供，地点搜索与地图展示无需第三方地图密钥。
 
@@ -100,4 +102,3 @@ npm run dev
 | 后端测试 | 在 psql 中执行 `CREATE DATABASE travel_journal_test OWNER travel_journal;` 创建独立测试库。在 `backend/` 激活虚拟环境，执行 `python -m pip install -r requirements-dev.txt` 和 `python -m pytest -q`。测试使用配置中的连接账号访问同一实例里的 `travel_journal_test`。 |
 | 备份或搬迁 | 旅程、停留和日记存于 PostgreSQL，照片原图存于上传目录，两部分需要一起备份。见[备份与恢复指南](docs/BACKUP_RESTORE.md)。 |
 | 查看地理数据来源 | 城市目录来自 GeoNames，地图边界来自 Natural Earth。快照、署名和导入说明见[地理数据文档](data/README.md)。 |
-| 参与界面开发 | 页面入口、设计定稿和交互约定见[UI 开发指南](docs/UI_HANDOFF.md)。 |
