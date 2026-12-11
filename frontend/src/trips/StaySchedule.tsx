@@ -2,34 +2,53 @@ import { useMemo, type CSSProperties } from 'react'
 import ButtonBase from '@mui/material/ButtonBase'
 import Alert from '@mui/material/Alert'
 import Button from '@mui/material/Button'
-import Paper from '@mui/material/Paper'
+import AddIcon from '@mui/icons-material/Add'
+import AddLocationAltOutlinedIcon from '@mui/icons-material/AddLocationAltOutlined'
 import { addDays, calendarWeeks } from './schedule'
 import { countryName, dateRange } from './rules'
 import { STAY_COLORS } from './stayColors'
 import type { Stay, Trip } from './types'
+import diaries from '../diaries/Diaries.module.css'
 import styles from './StaySchedule.module.css'
 
 const dayNames = ['一', '二', '三', '四', '五', '六', '日']
+const MONTHS = ['一月', '二月', '三月', '四月', '五月', '六月', '七月', '八月', '九月', '十月', '十一月', '十二月']
 
-export function StaySchedule({ trip, stays, onSelect }: { trip: Trip; stays: Stay[]; onSelect: (stay: Stay) => void }) {
+export function StaySchedule({ trip, stays, onSelect, onAdd }: { trip: Trip; stays: Stay[]; onSelect: (stay: Stay) => void; onAdd: () => void }) {
   const weeks = useMemo(() => calendarWeeks(trip.start_date, trip.end_date, stays), [trip.start_date, trip.end_date, stays])
   const outsideStays = stays.filter((stay) => stay.start_date < trip.start_date || stay.end_date > trip.end_date)
-  return <Paper component="section" variant="outlined" className={styles.schedule} aria-label="停留城市日程">
+  return <section className={styles.schedule} aria-label="停留城市日程">
+    <div className={styles.binding} aria-hidden="true" />
     <header className={styles.header}>
-      <h2>沿途日程</h2>
-      <p>{dateRange(trip.start_date, trip.end_date)}</p>
+      <div>
+        <h2>沿途日程</h2>
+        <p>{dateRange(trip.start_date, trip.end_date)}</p>
+      </div>
+      <button type="button" className={diaries.seal} onClick={onAdd}>
+        <span className={diaries.wax} aria-hidden="true">
+          <AddIcon className={diaries.addIcon} />
+          <AddLocationAltOutlinedIcon className={diaries.penIcon} />
+        </span>
+        <span>添加停留城市</span>
+      </button>
     </header>
-    <p className={styles.hint}>每条色带是一段停留，点击编辑。灰色表示待到访或不计入足迹。</p>
+    <p className={styles.hint}>每条胶带是一段停留，点击编辑。铅笔虚线表示待到访或不计入足迹。</p>
     <div className={styles.scroll} tabIndex={0} role="region" aria-label="完整旅程日历，可横向滚动">
       <div className={styles.calendar}>
-        <div className={styles.weekdays}>{dayNames.map((day) => <div key={day}>周{day}</div>)}</div>
+        <div className={styles.weekdays}>{dayNames.map((day, i) => <div key={day} className={i >= 5 ? styles.weekend : undefined} aria-label={`周${day}`}>{day}</div>)}</div>
         {weeks.map(({ week, bars, lanes }) => <div key={week} className={styles.week} style={{ '--lanes': Math.max(1, lanes) } as CSSProperties}>
           <div className={styles.days}>
             {dayNames.map((_, i) => {
               const day = addDays(week, i)
               const outside = day < trip.start_date || day > trip.end_date
-              return <div key={day} className={outside ? styles.outside : undefined}>
-                <time dateTime={day} aria-label={day}>{day.slice(5).replace('-', '/')}</time>
+              const classes = [outside ? styles.outside : '', i >= 5 ? styles.weekend : ''].filter(Boolean).join(' ')
+              return <div key={day} className={classes || undefined}>
+                <div className={styles.dayHead}>
+                  <time dateTime={day} aria-label={day}>{day.slice(5).replace('-', '/')}</time>
+                  {(day.slice(8) === '01' || day === trip.start_date) && <span className={styles.month}>{MONTHS[Number(day.slice(5, 7)) - 1]}</span>}
+                </div>
+                {day === trip.start_date && <span className={styles.stampMark}>启程</span>}
+                {day === trip.end_date && <span className={`${styles.stampMark} ${styles.stampEnd}`}>归程</span>}
               </div>
             })}
           </div>
@@ -65,5 +84,5 @@ export function StaySchedule({ trip, stays, onSelect }: { trip: Trip; stays: Sta
       </Button>)}</div>
     </Alert>}
     {!stays.length && <p className={styles.empty}>还没有停留城市，点击上方按钮添加。</p>}
-  </Paper>
+  </section>
 }

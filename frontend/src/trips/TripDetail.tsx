@@ -4,7 +4,6 @@ import Alert from '@mui/material/Alert'
 import Button from '@mui/material/Button'
 import Tab from '@mui/material/Tab'
 import Tabs from '@mui/material/Tabs'
-import AddIcon from '@mui/icons-material/Add'
 import ArrowBackIcon from '@mui/icons-material/ArrowBack'
 import { allPages, api } from '../api'
 import { StayForm } from './StayForm'
@@ -61,10 +60,7 @@ export function TripDetail() {
         <Tab value="diaries" label="日记" id="trip-tab-diaries" aria-controls="trip-panel-diaries" sx={{ textTransform: 'none' }} />
       </Tabs>
       <div role="tabpanel" id="trip-panel-overview" aria-labelledby="trip-tab-overview" hidden={tab !== 'overview'}>
-        {tab === 'overview' && <>
-          <div className={styles.overviewActions}><Button variant="contained" startIcon={<AddIcon />} onClick={() => setEditingStay('new')}>添加停留城市</Button></div>
-          <StaySchedule key={trip.id} trip={trip} stays={stays} onSelect={setEditingStay} />
-        </>}
+        {tab === 'overview' && <StaySchedule key={trip.id} trip={trip} stays={stays} onSelect={setEditingStay} onAdd={() => setEditingStay('new')} />}
       </div>
       <div role="tabpanel" id="trip-panel-diaries" aria-labelledby="trip-tab-diaries" hidden={tab !== 'diaries'}>
         {tab === 'diaries' && <DiaryList tripId={trip.id} />}
